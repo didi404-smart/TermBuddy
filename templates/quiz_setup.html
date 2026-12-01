@@ -17,6 +17,25 @@
     {% endfor %}
     <button class="btn pri" type="submit">Начать тест</button>
   </form>
+      {{ topic_kinds|json_script:"topic-kinds" }}
+  <script>
+    const kinds = JSON.parse(document.getElementById("topic-kinds").textContent);
+    const texts = {
+      words: {fwd: "Слово → перевод", bwd: "Перевод → слово"},
+      terms: {fwd: "Термин → определение", bwd: "Определение → термин"},
+    };
+    const select = document.getElementById("id_topic");
+
+    function updateLabels() {
+      const t = texts[kinds[select.value]] || texts.terms;
+      document.querySelectorAll("[data-dir]").forEach(function (el) {
+        el.textContent = t[el.dataset.dir];
+      });
+    }
+
+    select.addEventListener("change", updateLabels);
+    updateLabels();
+  </script>
   <p class="muted">Ввод: регистр и мелкие опечатки не страшны. Выбор: нужно минимум 4 карточки в теме, неверные варианты берутся из других карточек.</p>
 </div>
 {% endblock %}

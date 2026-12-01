@@ -96,7 +96,8 @@ def quiz_setup(request):
         }
         return redirect("quiz_question")
 
-    return render(request, "quiz_setup.html", {"form": form})
+    topic_kinds = {t.pk: t.kind for t in Topic.objects.all()}
+    return render(request, "quiz_setup.html", {"form": form, "topic_kinds": topic_kinds})
 
 
 def quiz_question(request):
