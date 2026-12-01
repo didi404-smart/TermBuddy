@@ -15,11 +15,11 @@ class QuizSetupForm(forms.Form):
     topic = TopicChoiceField(queryset=Topic.objects.all(), label="Тема")
     direction = forms.ChoiceField(
         label="Направление",
-        widget=forms.RadioSelect,
+        widget=forms.RadioSelect(attrs={"class": "choices"}),
         initial=QuizSession.Direction.FORWARD,
         choices=[
-            (QuizSession.Direction.FORWARD, "Слово или термин → перевод или определение"),
-            (QuizSession.Direction.BACKWARD, "Перевод или определение → слово или термин"),
+            (QuizSession.Direction.FORWARD, "Слово → перевод"),
+            (QuizSession.Direction.BACKWARD, "Перевод → слово"),
             (QuizSession.Direction.BOTH, "Оба направления вперемешку"),
         ],
     )
