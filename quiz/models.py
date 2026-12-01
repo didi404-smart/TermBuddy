@@ -4,6 +4,7 @@ from django.db import models
 from django.db import models
 from library.models import Topic, Card
 
+
 class QuizSession(models.Model):
     class Direction(models.TextChoices):
         FORWARD = "fwd", "Слово → перевод"
@@ -24,9 +25,11 @@ class QuizSession(models.Model):
 
 
 class QuizAnswer(models.Model):
-    session = models.ForeignKey(QuizSession, on_delete=models.CASCADE, related_name="answers")
+    session = models.ForeignKey(
+        QuizSession, on_delete=models.CASCADE, related_name="answers"
+    )
     card = models.ForeignKey(Card, on_delete=models.CASCADE)
-    asked_as = models.CharField(max_length=6)    # typed / choice, реальный тип вопроса
+    asked_as = models.CharField(max_length=6)  # typed / choice, реальный тип вопроса
     reversed = models.BooleanField(default=False)
-    attempts = models.PositiveSmallIntegerField(default=1)   # 1 или 2
+    attempts = models.PositiveSmallIntegerField(default=1)  # 1 или 2
     is_correct = models.BooleanField(default=False)

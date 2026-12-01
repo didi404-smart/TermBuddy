@@ -17,12 +17,15 @@
     </nav>
   </header>
   <div class="layout">
-    <aside class="side">
-      <a class="ti" href="/">Главная</a>
+      <aside class="side">
+      <a class="ti" href="{% url 'home' %}">Главная</a>
       {% for t in sidebar_topics %}
-        <a class="ti" href="#">{{ t.name }}</a>
-        {% for c in t.children.all %}<a class="ti sub" href="#">{{ c.name }}</a>{% endfor %}
+        <a class="ti" href="{% url 'topic_detail' t.pk %}">{{ t.name }}</a>
+        {% for c in t.children.all %}
+          <a class="ti sub" href="{% url 'topic_detail' c.pk %}">{{ c.name }}</a>
+        {% endfor %}
       {% endfor %}
+      <a class="btn" style="margin-top:12px" href="{% url 'topic_create' %}">+ Тема</a>
     </aside>
     <main class="main">{% block content %}{% endblock %}</main>
   </div>

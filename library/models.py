@@ -3,14 +3,16 @@ from django.db import models
 # Create your models here.
 from django.db import models
 
+
 class Topic(models.Model):
     class Kind(models.TextChoices):
         TERMS = "terms", "Термины и определения"
         WORDS = "words", "Слова и перевод"
 
     name = models.CharField(max_length=120)
-    parent = models.ForeignKey("self", null=True, blank=True,
-                               on_delete=models.CASCADE, related_name="children")
+    parent = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.CASCADE, related_name="children"
+    )
     kind = models.CharField(max_length=10, choices=Kind.choices, default=Kind.TERMS)
     order = models.PositiveIntegerField(default=0)
 
@@ -20,11 +22,19 @@ class Topic(models.Model):
     def __str__(self):
         return self.name
 
+    def ancestors(self):
+        """Список родителей от корня до непосредственного родителя"""
+        chain, node = [], self.parent
+        while node:
+            chain.insert(0, node)
+            node = node.parent
+        return chain
+
 
 class Card(models.Model):
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="cards")
-    front = models.CharField(max_length=255)    # термин / слово
-    back = models.TextField()                   # определение / перевод
+    front = models.CharField(max_length=255)  # термин / слово
+    back = models.TextField()  # определение / перевод
     hint = models.CharField(max_length=255, blank=True)  # ассоциация
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -32,5 +42,5 @@ class Card(models.Model):
 class Note(models.Model):
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="notes")
     title = models.CharField(max_length=200)
-    content = models.TextField(blank=True)      # Markdown
+    content = models.TextField(blank=True)  # Markdown
     updated_at = models.DateTimeField(auto_now=True)
