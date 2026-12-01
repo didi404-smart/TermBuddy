@@ -24,3 +24,16 @@ body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(
 .ti:hover{background:var(--accent-soft)}
 .main{flex:1;padding:32px;min-width:0}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+.muted{color:var(--muted)}
+.main a{color:var(--accent)}
+.main a.btn{color:var(--text)}
+.main a.btn.pri{color:var(--on-accent)}
+.main a.card{color:var(--text);text-decoration:none}
+.card + .card{margin-top:12px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.form p{margin:0 0 16px}
+.form label{display:block;font-weight:600;margin-bottom:6px}
+.form input,.form select{width:100%;min-height:44px;padding:0 12px;border-radius:10px;
+  border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit}

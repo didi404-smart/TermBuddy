@@ -15,11 +15,15 @@ def home(request):
 
 def topic_detail(request, pk):
     topic = get_object_or_404(Topic, pk=pk)
-    return render(request, "topic_detail.html", {
-        "topic": topic,
-        "children": topic.children.all(),
-        "cards": topic.cards.all(),
-    })
+    return render(
+        request,
+        "topic_detail.html",
+        {
+            "topic": topic,
+            "children": topic.children.all(),
+            "cards": topic.cards.all(),
+        },
+    )
 
 
 def topic_create(request):
@@ -40,7 +44,9 @@ def topic_edit(request, pk):
     if form.is_valid():
         form.save()
         return redirect("topic_detail", pk=topic.pk)
-    return render(request, "topic_form.html", {"form": form, "title": "Редактирование темы"})
+    return render(
+        request, "topic_form.html", {"form": form, "title": "Редактирование темы"}
+    )
 
 
 def topic_delete(request, pk):
