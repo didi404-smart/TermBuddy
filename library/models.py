@@ -20,6 +20,14 @@ class Topic(models.Model):
     def __str__(self):
         return self.name
 
+    def ancestors(self):
+        """Список родителей от корня до непосредственного родителя"""
+        chain, node = [], self.parent
+        while node:
+            chain.insert(0, node)
+            node = node.parent
+        return chain
+
 
 class Card(models.Model):
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="cards")
