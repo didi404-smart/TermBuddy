@@ -25,14 +25,23 @@
   </div>
 {% endif %}
 
-<h2>Карточки ({{ cards|length }})</h2>
+<div class="head">
+  <h2>Карточки ({{ cards|length }})</h2>
+  <a class="btn pri" href="{% url 'card_create' topic.pk %}">+ Добавить карточку</a>
+</div>
 {% for card in cards %}
   <div class="card">
-    <strong>{{ card.front }}</strong>
-    <p>{{ card.back }}</p>
+    <div class="head">
+      <strong>{{ card.front }}</strong>
+      <span class="actions">
+        <a class="btn" href="{% url 'card_edit' card.pk %}">Изменить</a>
+        <a class="btn" href="{% url 'card_delete' card.pk %}">Удалить</a>
+      </span>
+    </div>
+    <p>{{ card.back|linebreaksbr }}</p>
     {% if card.hint %}<p class="muted">Ассоциация: {{ card.hint }}</p>{% endif %}
   </div>
 {% empty %}
-  <p class="muted">В этой теме пока нет карточек. Добавлять их пока можно через админку, форму сделаем в следующей ветке.</p>
+  <p class="muted">В этой теме пока нет карточек. Нажмите «+ Добавить карточку».</p>
 {% endfor %}
 {% endblock %}

@@ -37,3 +37,7 @@ body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(
 .form label{display:block;font-weight:600;margin-bottom:6px}
 .form input,.form select{width:100%;min-height:44px;padding:0 12px;border-radius:10px;
   border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit}
+.form textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);font:inherit;resize:vertical}
+.card .head{margin-bottom:4px}
+.card .head .btn{min-height:36px;padding:0 12px;font-size:14px}
