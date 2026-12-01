@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Тест{% endblock %}
+{% block content %}
+<div class="study">
+  <div class="row-between">
+    <a href="{% url 'home' %}">← Выйти</a>
+    <strong>Вопрос {{ number }} из {{ total }}</strong>
+  </div>
+  <div class="bar"><i style="width:{{ percent }}%"></i></div>
+
+  <div class="card quiz-prompt">
+    <p class="muted small">{{ prompt_label|upper }}</p>
+    <h1>{{ prompt|linebreaksbr }}</h1>
+  </div>
+
+  {% if phase == "ask" or phase == "hint" %}
+    {% if phase == "hint" %}
+      <p class="msg bad">Неверно: «{{ last_answer }}». Попытка 2 из 2.</p>
+      <p class="msg warn"><strong>Подсказка:</strong> {{ hint }}</p>
+    {% endif %}
+    <form method="post" action="{% url 'quiz_check' %}" class="answer-row">
+      {% csrf_token %}
+      <input type="hidden" name="card" value="{{ card.pk }}">
+      <input type="text" name="answer" aria-label="Ваш ответ" placeholder="Введите: {{ answer_label }}"
+             autocomplete="off" autofocus required>
+      <button class="btn pri" type="submit">Проверить</button>
+    </form>
+
+  {% else %}
+    {% if phase == "correct" %}
+      <p class="msg ok">Верно! {% if attempt == 2 %}Со второй попытки, это половина балла.{% else %}Полный балл.{% endif %}</p>
+    {% else %}
+      <p class="msg bad">Неверно: «{{ last_answer }}». Вопрос засчитан как неверный.</p>
+    {% endif %}
+    <div class="card">
+      <p class="muted small">ПРАВИЛЬНЫЙ ОТВЕТ</p>
+      <p class="big">{{ answer|linebreaksbr }}</p>
+      {% if card.hint %}<p class="muted">Ассоциация: {{ card.hint }}</p>{% endif %}
+    </div>
+    <form method="post" action="{% url 'quiz_next' %}">
+      {% csrf_token %}
+      <button class="btn pri" type="submit" autofocus>Дальше</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
