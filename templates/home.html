@@ -4,7 +4,23 @@
 <div class="card">
   <p style="font-size:44px;font-weight:700;color:var(--accent);margin:0">{{ due_count }}</p>
   <p>карточек к повторению сегодня</p>
-  <p style="color:var(--muted)">Любую тему можно учить в любое время, даже если сегодня её повторять не нужно.</p>
-  <a class="btn pri" href="#">Начать повторение</a>
+  <p class="muted">Любую тему можно учить в любое время, даже если сегодня её повторять не нужно.</p>
+  {% if due_count %}<a class="btn pri" href="{% url 'study_start' %}">Начать повторение</a>{% endif %}
 </div>
+
+<h2>Все темы</h2>
+{% for t in sidebar_topics %}
+  <div class="card row-between">
+    <a href="{% url 'topic_detail' t.pk %}">{{ t.name }}</a>
+    <a class="btn" href="{% url 'study_start' %}?topic={{ t.pk }}">Учить</a>
+  </div>
+  {% for c in t.children.all %}
+    <div class="card row-between sub-row">
+      <a href="{% url 'topic_detail' c.pk %}">{{ c.name }}</a>
+      <a class="btn" href="{% url 'study_start' %}?topic={{ c.pk }}">Учить</a>
+    </div>
+  {% endfor %}
+{% empty %}
+  <p class="muted">Тем пока нет. Создайте первую кнопкой «+ Тема».</p>
+{% endfor %}
 {% endblock %}
