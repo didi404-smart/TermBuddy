@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Главная</h1>
+<div class="card">
+  <p style="font-size:44px;font-weight:700;color:var(--accent);margin:0">{{ due_count }}</p>
+  <p>карточек к повторению сегодня</p>
+  <p style="color:var(--muted)">Любую тему можно учить в любое время, даже если сегодня её повторять не нужно.</p>
+  <a class="btn pri" href="#">Начать повторение</a>
+</div>
+{% endblock %}
