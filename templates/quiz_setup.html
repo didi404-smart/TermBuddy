@@ -5,7 +5,16 @@
   <h1>Настройка теста</h1>
   <form method="post" class="card form">
     {% csrf_token %}
-    {{ form.as_p }}
+    {{ form.non_field_errors }}
+    {% for field in form %}
+      <div class="field">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.errors %}
+          <p class="msg bad">{{ field.errors|join:" " }}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
     <button class="btn pri" type="submit">Начать тест</button>
   </form>
   <p class="muted">Ввод: регистр и мелкие опечатки не страшны. Выбор: нужно минимум 4 карточки в теме, неверные варианты берутся из других карточек.</p>
