@@ -1,3 +1,4 @@
+"""Экраны теста: настройка, вопрос, проверка ответа, переход дальше и итоги."""
 import random
 
 from django.shortcuts import get_object_or_404, redirect, render
@@ -8,26 +9,40 @@ from library.models import Card, Topic
 from study.services import topic_cards
 from .forms import QuizSetupForm
 from .models import QuizAnswer, QuizSession
-from .services import is_correct
+from .services import answer_text, build_options, is_correct
 
 SESSION_KEY = "quiz"
 
 
 def labels(topic):
+    """Вернуть подписи сторон карточки в зависимости от типа темы."""
     if topic.kind == Topic.Kind.WORDS:
         return "Слово", "Перевод"
     return "Термин", "Определение"
 
 
 def advance(state):
-    """Перейти к следующему вопросу и сбросить состояние."""
+    """Перейти к следующему вопросу и сбросить его состояние."""
     state["index"] += 1
     state["phase"] = "ask"
     state["attempt"] = 1
     state["last_answer"] = ""
 
 
+def chosen_option(question, raw_index):
+    """Вернуть текст выбранного варианта по его номеру или None, если номер некорректен."""
+    try:
+        index = int(raw_index)
+    except (TypeError, ValueError):
+        return None
+    options = question.get("options") or []
+    if 0 <= index < len(options):
+        return options[index]
+    return None
+
+
 def quiz_setup(request):
+    """Показать форму настройки и по её отправке собрать вопросы и начать тест."""
     initial = {}
     if request.GET.get("topic"):
         initial["topic"] = request.GET["topic"]
@@ -37,6 +52,7 @@ def quiz_setup(request):
         data = form.cleaned_data
         cards = list(topic_cards(data["topic"]))
         random.shuffle(cards)
+        pool = list(cards)  # все карточки темы: из них берутся неверные варианты
         if data["question_count"]:
             cards = cards[:data["question_count"]]
 
@@ -48,12 +64,26 @@ def quiz_setup(request):
                 flipped = True
             else:
                 flipped = random.choice([True, False])
-            questions.append({"card": card.pk, "reversed": flipped})
+
+            mode = data["answer_mode"]
+            if mode == QuizSession.AnswerMode.MIXED:
+                mode = random.choice(["typed", "choice"])
+            options = None
+            if mode == "choice":
+                options = build_options(card, flipped, pool)
+                if options is None:  # не хватило разных вариантов: спрашиваем с вводом
+                    mode = "typed"
+            questions.append({
+                "card": card.pk,
+                "reversed": flipped,
+                "mode": str(mode),
+                "options": options,
+            })
 
         quiz = QuizSession.objects.create(
             topic=data["topic"],
             direction=data["direction"],
-            answer_mode=QuizSession.AnswerMode.TYPED,
+            answer_mode=data["answer_mode"],
             question_count=len(questions),
         )
         request.session[SESSION_KEY] = {
@@ -70,6 +100,7 @@ def quiz_setup(request):
 
 
 def quiz_question(request):
+    """Показать текущий вопрос в зависимости от его состояния (ask, hint, correct, revealed)."""
     state = request.session.get(SESSION_KEY)
     if not state:
         return redirect("quiz_setup")
@@ -86,11 +117,22 @@ def quiz_question(request):
     front_label, back_label = labels(card.topic)
     flipped = q["reversed"]
     prompt_label, answer_label = (back_label, front_label) if flipped else (front_label, back_label)
-    answer = card.front if flipped else card.back
+    answer = answer_text(card, flipped)
     total = len(state["questions"])
+    mode = q.get("mode", "typed")
+
+    options = []
+    if mode == "choice":
+        # После первой ошибки неверно выбранный вариант убираем
+        options = [
+            (i, text) for i, text in enumerate(q["options"])
+            if not (state["phase"] == "hint" and text == state["last_answer"])
+        ]
 
     return render(request, "quiz_question.html", {
         "card": card,
+        "mode": mode,
+        "options": options,
         "phase": state["phase"],
         "attempt": state["attempt"],
         "last_answer": state["last_answer"],
@@ -107,6 +149,7 @@ def quiz_question(request):
 
 @require_POST
 def quiz_check(request):
+    """Проверить ответ: верно, первая ошибка (подсказка) или вторая ошибка (показ ответа)."""
     state = request.session.get(SESSION_KEY)
     if not state or state["index"] >= len(state["questions"]) or state["phase"] not in ("ask", "hint"):
         return redirect("quiz_question")
@@ -121,17 +164,26 @@ def quiz_check(request):
         request.session[SESSION_KEY] = state
         return redirect("quiz_question")
 
-    expected = card.front if q["reversed"] else card.back
-    given = request.POST.get("answer", "")
+    expected = answer_text(card, q["reversed"])
     attempt = state["attempt"]
 
-    def save_answer(correct):
+    if q.get("mode") == "choice":
+        given = chosen_option(q, request.POST.get("choice"))
+        if given is None:  # неверный номер варианта: ничего не засчитываем
+            return redirect("quiz_question")
+        correct = given == expected
+    else:
+        given = request.POST.get("answer", "")
+        correct = is_correct(given, expected)
+
+    def save_answer(is_right):
+        """Записать результат законченного вопроса в базу."""
         QuizAnswer.objects.create(
-            session_id=state["session_id"], card=card, asked_as="typed",
-            reversed=q["reversed"], attempts=attempt, is_correct=correct,
+            session_id=state["session_id"], card=card, asked_as=q.get("mode", "typed"),
+            reversed=q["reversed"], attempts=attempt, is_correct=is_right,
         )
 
-    if is_correct(given, expected):
+    if correct:
         save_answer(True)
         state["phase"] = "correct"
     elif attempt == 1:
@@ -148,6 +200,7 @@ def quiz_check(request):
 
 @require_POST
 def quiz_next(request):
+    """Перейти к следующему вопросу после показа результата."""
     state = request.session.get(SESSION_KEY)
     if state and state["phase"] in ("correct", "revealed"):
         advance(state)
@@ -156,6 +209,7 @@ def quiz_next(request):
 
 
 def quiz_finish(request):
+    """Показать итоги: баллы, процент и список ошибок."""
     state = request.session.get(SESSION_KEY)
     if not state:
         return redirect("quiz_setup")
