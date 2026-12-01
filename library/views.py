@@ -90,4 +90,4 @@ def card_delete(request, pk):
     if request.method == "POST":
         card.delete()
         return redirect("topic_detail", pk=topic.pk)
-    return render(request, "card_confirm_delete.html", {"card": card, "topic": topic})
+    return render(request, "card_confirm_delete.html.html", {"card": card, "topic": topic})
