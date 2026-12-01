@@ -30,6 +30,16 @@ class Topic(models.Model):
             node = node.parent
         return chain
 
+    def descendant_ids(self):
+        """Номера этой темы и всех вложенных в неё подтем."""
+        ids, stack = [self.pk], [self]
+        while stack:
+            node = stack.pop()
+            for child in node.children.all():
+                ids.append(child.pk)
+                stack.append(child)
+        return ids
+
 
 class Card(models.Model):
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="cards")
