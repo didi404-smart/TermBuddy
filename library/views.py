@@ -1,15 +1,11 @@
-from datetime import date
-from django.db.models import Q
+from study.services import due_cards
 from django.shortcuts import render, get_object_or_404, redirect
 from .forms import TopicForm, CardForm
 from .models import Card, Topic
 
 
 def home(request):
-    due = Card.objects.filter(
-        Q(progress__isnull=True) | Q(progress__next_review__lte=date.today())
-    ).count()
-    return render(request, "home.html", {"due_count": due})
+    return render(request, "home.html", {"due_count": due_cards().count()})
 
 
 def topic_detail(request, pk):

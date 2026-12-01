@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Учить{% endblock %}
+{% block content %}
+<div class="study">
+  <div class="row-between">
+    <a href="{% url 'home' %}">← Выйти</a>
+    <strong>{{ done }} из {{ total }}</strong>
+  </div>
+  <div class="bar"><i style="width:{{ percent }}%"></i></div>
+
+  <div class="study-card card" id="flip" role="button" tabindex="0" aria-label="Показать ответ">
+    <p class="muted small">{{ front_label|upper }}</p>
+    <h1>{{ card.front }}</h1>
+    <div id="answer" hidden>
+      <hr>
+      <p class="muted small">{{ back_label|upper }}</p>
+      <p class="big">{{ card.back|linebreaksbr }}</p>
+      {% if card.hint %}<p class="muted">Ассоциация: {{ card.hint }}</p>{% endif %}
+    </div>
+    <p class="muted" id="tip">Нажмите на карточку, чтобы увидеть ответ</p>
+  </div>
+
+  <form id="grades" class="grades" method="post" action="{% url 'study_answer' %}" hidden>
+    {% csrf_token %}
+    <input type="hidden" name="card" value="{{ card.pk }}">
+    <button class="btn" type="submit" name="grade" value="dont">Не знаю</button>
+    <button class="btn" type="submit" name="grade" value="almost">Почти</button>
+    <button class="btn pri" type="submit" name="grade" value="know">Знаю</button>
+  </form>
+</div>
+
+<script>
+  const flip = document.getElementById("flip");
+  function reveal() {
+    document.getElementById("answer").hidden = false;
+    document.getElementById("grades").hidden = false;
+    document.getElementById("tip").hidden = true;
+  }
+  flip.addEventListener("click", reveal);
+  flip.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); reveal(); }
+  });
+</script>
+{% endblock %}

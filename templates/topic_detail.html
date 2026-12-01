@@ -34,6 +34,7 @@
     <div class="head">
       <strong>{{ card.front }}</strong>
       <span class="actions">
+          <a class="btn pri" href="{% url 'study_start' %}?topic={{ topic.pk }}">Учить тему</a>
         <a class="btn" href="{% url 'card_edit' card.pk %}">Изменить</a>
         <a class="btn" href="{% url 'card_delete' card.pk %}">Удалить</a>
       </span>
