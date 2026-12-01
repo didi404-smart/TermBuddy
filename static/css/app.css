@@ -97,3 +97,10 @@ body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(
 .msg.bad{background:var(--bad-bg);color:var(--bad)}
 .msg.ok{background:var(--ok-bg);color:var(--ok)}
 .msg.warn{background:var(--warn-bg);color:var(--warn)}
+
+/* Режим «Тест»: варианты ответа */
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.options .option{min-height:72px;justify-content:flex-start;text-align:left;padding:12px 16px;
+  white-space:normal;overflow-wrap:anywhere}
+.options .option:hover{border-color:var(--accent)}
+@media (max-width:600px){.options{grid-template-columns:1fr}}
