@@ -135,3 +135,9 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+TEMPLATES[0]["DIRS"] = [BASE_DIR / "templates"]
+TEMPLATES[0]["OPTIONS"]["context_processors"] += [
+    "appearance.context_processors.appearance",
+]
+STATICFILES_DIRS = [BASE_DIR / "static"]

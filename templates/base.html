@@ -1,0 +1,30 @@
+{% load static %}
+<!doctype html>
+<html lang="ru" data-theme="{{ app_settings.theme }}" data-accent="{{ app_settings.accent }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TermBuddy{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="/">TermBuddy</a>
+    <nav class="nav">
+      <a class="btn" href="#">Учить</a>
+      <a class="btn pri" href="#">Тест</a>
+      <a class="btn" href="#">Оформление</a>
+    </nav>
+  </header>
+  <div class="layout">
+    <aside class="side">
+      <a class="ti" href="/">Главная</a>
+      {% for t in sidebar_topics %}
+        <a class="ti" href="#">{{ t.name }}</a>
+        {% for c in t.children.all %}<a class="ti sub" href="#">{{ c.name }}</a>{% endfor %}
+      {% endfor %}
+    </aside>
+    <main class="main">{% block content %}{% endblock %}</main>
+  </div>
+</body>
+</html>
