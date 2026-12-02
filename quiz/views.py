@@ -189,7 +189,7 @@ def quiz_check(request):
             grade = "know"
         else:
             grade = "almost"
-        apply_grade(card, grade)
+        apply_grade(card, grade, source="quiz")
 
     if correct:
         save_answer(True)
