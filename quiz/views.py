@@ -216,8 +216,23 @@ def quiz_next(request):
     return redirect("quiz_question")
 
 
+def result_context(quiz):
+    """Собрать данные для страницы результата теста: баллы, процент и список ошибок."""
+    answers = list(quiz.answers.select_related("card"))
+    full = sum(1 for a in answers if a.is_correct and a.attempts == 1)
+    partial = sum(1 for a in answers if a.is_correct and a.attempts == 2)
+    mistakes = [a for a in answers if not a.is_correct]
+    total = len(answers)
+    points = full + partial * 0.5
+    return {
+        "quiz": quiz, "total": total, "full": full, "partial": partial,
+        "mistakes": mistakes, "points": points,
+        "percent": round(points * 100 / total) if total else 0,
+    }
+
+
 def quiz_finish(request):
-    """Показать итоги: баллы, процент и список ошибок."""
+    """Завершить текущий тест и показать его итоги."""
     state = request.session.get(SESSION_KEY)
     if not state:
         return redirect("quiz_setup")
@@ -228,16 +243,10 @@ def quiz_finish(request):
     if quiz.finished_at is None:
         quiz.finished_at = timezone.now()
         quiz.save()
+    return render(request, "quiz_finish.html", result_context(quiz))
 
-    answers = list(quiz.answers.select_related("card"))
-    full = sum(1 for a in answers if a.is_correct and a.attempts == 1)
-    partial = sum(1 for a in answers if a.is_correct and a.attempts == 2)
-    mistakes = [a for a in answers if not a.is_correct]
-    total = len(answers)
-    points = full + partial * 0.5
 
-    return render(request, "quiz_finish.html", {
-        "quiz": quiz, "total": total, "full": full, "partial": partial,
-        "mistakes": mistakes, "points": points,
-        "percent": round(points * 100 / total) if total else 0,
-    })
+def quiz_result(request, pk):
+    """Показать итоги любого прошлого теста по его номеру."""
+    quiz = get_object_or_404(QuizSession, pk=pk)
+    return render(request, "quiz_finish.html", result_context(quiz))

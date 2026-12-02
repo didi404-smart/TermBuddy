@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "quiz",
     "study",
     "appearance",
+    "stats",
 ]
 
 MIDDLEWARE = [
