@@ -1,12 +1,12 @@
-from study.services import due_cards
+from stats.services import overview
 from django.shortcuts import render, get_object_or_404, redirect
 from .forms import TopicForm, CardForm
 from .models import Card, Topic
 
 
 def home(request):
-    return render(request, "home.html", {"due_count": due_cards().count()})
-
+    """Показать главную: сводку по карточкам и список тем для запуска режима «Учить»."""
+    return render(request, "home.html", {"overview": overview()})
 
 def topic_detail(request, pk):
     topic = get_object_or_404(Topic, pk=pk)
