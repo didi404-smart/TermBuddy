@@ -6,7 +6,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from library.models import Card, Topic
-from study.services import topic_cards
+from study.services import apply_grade, topic_cards
 from .forms import QuizSetupForm
 from .models import QuizAnswer, QuizSession
 from .services import answer_text, build_options, is_correct
@@ -178,11 +178,18 @@ def quiz_check(request):
         correct = is_correct(given, expected)
 
     def save_answer(is_right):
-        """Записать результат законченного вопроса в базу."""
+        """Записать результат законченного вопроса и обновить прогресс карточки."""
         QuizAnswer.objects.create(
             session_id=state["session_id"], card=card, asked_as=q.get("mode", "typed"),
             reversed=q["reversed"], attempts=attempt, is_correct=is_right,
         )
+        if not is_right:
+            grade = "dont"
+        elif attempt == 1:
+            grade = "know"
+        else:
+            grade = "almost"
+        apply_grade(card, grade)
 
     if correct:
         save_answer(True)
