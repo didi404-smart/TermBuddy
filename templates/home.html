@@ -1,35 +1,57 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}Главная{% endblock %}
 {% block content %}
-<h1>Главная</h1>
-<div class="card">
-  <p class="stat-num">{{ overview.due }}</p>
-  <p>карточек к повторению сегодня</p>
-  <p class="muted">Любую тему можно учить в любое время, даже если сегодня её повторять не нужно.</p>
-  {% if overview.due %}<a class="btn pri" href="{% url 'study_choose' %}">Начать повторение</a>{% endif %}
+<h1>Привет!</h1>
+<p class="muted">{% now "l, j E" %}</p>
+
+<div class="hero">
+  <div class="card tint hero-main">
+    <div>
+      <p class="muted">Сегодня</p>
+      <p class="bignum">{{ overview.due }}</p>
+      <p><strong>карточек ждут повторения</strong></p>
+      <p class="muted small" style="margin-bottom:14px">Любую тетрадь можно открыть и без очереди.</p>
+      {% if overview.due %}<a class="btn pri" href="{% url 'study_choose' %}">Начать повторение</a>{% endif %}
+    </div>
+    <div class="ring" style="--p:{{ overview.learned_percent }}" title="Выучено карточек">
+      <b>{{ overview.learned_percent }}%</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Серия: {{ overview.streak }} дн.</h3>
+    <p class="muted small">повторено карточек по дням</p>
+    <div class="hab">
+      {% for d in week %}
+        <div{% if d.today %} class="today"{% endif %}>
+          <i style="background:color-mix(in srgb,var(--accent) {{ d.shade }}%,transparent)">{{ d.count|default:"" }}</i>
+          <span class="muted">{{ d.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
 </div>
 
-<div class="stats-row">
-  <div class="card"><p class="stat-num sm">{{ overview.total }}</p><p class="muted small">карточек всего</p></div>
-  <div class="card"><p class="stat-num sm">{{ overview.learned }}</p><p class="muted small">выучено</p></div>
-  <div class="card"><p class="stat-num sm">{{ overview.reviewed_today }}</p><p class="muted small">повторено сегодня</p></div>
-  <div class="card"><p class="stat-num sm">{{ overview.streak }}</p><p class="muted small">дней подряд</p></div>
-</div>
 <p><a href="{% url 'stats' %}">Вся статистика →</a></p>
 
-<h2>Все темы</h2>
-{% for t in sidebar_topics %}
-  <div class="card row-between">
-    <a href="{% url 'topic_detail' t.pk %}">{{ t.name }}</a>
-    <a class="btn" href="{% url 'study_start' %}?topic={{ t.pk }}">Учить</a>
-  </div>
-  {% for c in t.children.all %}
-    <div class="card row-between sub-row">
-      <a href="{% url 'topic_detail' c.pk %}">{{ c.name }}</a>
-      <a class="btn" href="{% url 'study_start' %}?topic={{ c.pk }}">Учить</a>
+<h2>Мои тетради</h2>
+<div class="grid">
+  {% for b in books %}
+    <div class="card book" style="--tc:{{ b.topic.pk|pastel }}">
+      {% if b.parent_path %}<p class="muted small">{{ b.parent_path }}</p>{% endif %}
+      <h3><a href="{% url 'topic_detail' b.topic.pk %}">{{ b.topic.name }}</a></h3>
+      <div class="row-between" style="margin:12px 0 14px">
+        <div>
+          <span class="badge">{% if b.due %}{{ b.due }} к повторению{% else %}всё повторено{% endif %}</span>
+          <p class="muted small" style="margin-top:6px">{{ b.total }} карточек</p>
+        </div>
+        <div class="ring sm" style="--p:{{ b.percent }}"><b>{{ b.percent }}%</b></div>
+      </div>
+      <a class="btn soft" href="{% url 'study_start' %}?topic={{ b.topic.pk }}&own=1">Учить</a>
     </div>
+  {% empty %}
+    <p class="muted">Тем с карточками пока нет. Создайте тему кнопкой «+ Тема» и добавьте карточки.</p>
   {% endfor %}
-{% empty %}
-  <p class="muted">Тем пока нет. Создайте первую кнопкой «+ Тема».</p>
-{% endfor %}
+</div>
 {% endblock %}
