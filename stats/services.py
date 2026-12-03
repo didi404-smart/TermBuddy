@@ -8,9 +8,8 @@ from django.utils import timezone
 from library.models import Card, Topic
 from quiz.models import QuizSession
 from study.models import ReviewLog
-from study.services import due_cards
+from study.services import LEARNED_MIN_BOX, due_cards
 
-LEARNED_MIN_BOX = 4  # карточка считается выученной с этой коробки
 BAR_MAX_PX = 100  # высота самого высокого столбика графика
 WEEKDAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
 EMPTY_COUNTS = {"total": 0, "new": 0, "learning": 0, "learned": 0, "due": 0}
@@ -37,19 +36,20 @@ def streak():
 
 
 def overview():
-    """Вернуть сводку: всего карточек, новые, в процессе, выученные, к повторению и активность."""
-    states = [
-        card_state(box) for box in Card.objects.values_list("progress__box", flat=True)
-    ]
+    """Вернуть сводку: количества карточек, проценты для колец, активность и серию дней."""
+    states = [card_state(box) for box in Card.objects.values_list("progress__box", flat=True)]
+    total = len(states)
+    learned = states.count("learned")
+    due = due_cards().count()
     return {
-        "total": len(states),
+        "total": total,
         "new": states.count("new"),
         "learning": states.count("learning"),
-        "learned": states.count("learned"),
-        "due": due_cards().count(),
-        "reviewed_today": ReviewLog.objects.filter(
-            reviewed_on=timezone.localdate()
-        ).count(),
+        "learned": learned,
+        "learned_percent": round(learned * 100 / total) if total else 0,
+        "due": due,
+        "due_percent": round(due * 100 / total) if total else 0,
+        "reviewed_today": ReviewLog.objects.filter(reviewed_on=timezone.localdate()).count(),
         "streak": streak(),
     }
 
@@ -95,31 +95,23 @@ def topic_progress():
 
 
 def week_activity():
-    """Вернуть повторения за последние 7 дней (включая сегодня) для столбиков графика."""
+    """Вернуть повторения за последние 7 дней (включая сегодня): подпись дня, число и насыщенность кружка."""
     today = timezone.localdate()
     start = today - timedelta(days=6)
     counts = dict(
         ReviewLog.objects.filter(reviewed_on__gte=start)
-        .values_list("reviewed_on")
-        .annotate(n=Count("id"))
-        .order_by()
+        .values_list("reviewed_on").annotate(n=Count("id")).order_by()
     )
     days = []
     for i in range(7):
         day = start + timedelta(days=i)
-        days.append(
-            {
-                "label": WEEKDAYS[day.weekday()],
-                "count": counts.get(day, 0),
-                "today": day == today,
-            }
-        )
-    peak = max(d["count"] for d in days)
-    for d in days:
-        if d["count"]:
-            d["px"] = max(round(d["count"] * BAR_MAX_PX / peak), 6)
-        else:
-            d["px"] = 2
+        count = counts.get(day, 0)
+        days.append({
+            "label": WEEKDAYS[day.weekday()],
+            "count": count,
+            "today": day == today,
+            "shade": min(count * 3, 34),  # процент цвета в кружке: чем больше повторений, тем темнее
+        })
     return days
 
 

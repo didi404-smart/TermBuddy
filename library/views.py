@@ -1,16 +1,22 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 
-from stats.services import overview
+from stats.services import overview, week_activity
+from study.services import topic_overview
 
 from .forms import CardForm, NoteForm, TopicForm
 from .models import Card, Note, Topic
 
 
 def home(request):
-    """Показать главную: сводку по карточкам и список тем для запуска режима «Учить»."""
-    return render(request, "home.html", {"overview": overview()})
-
+    """Показать главную: сводку, неделю и тетради (темы с карточками) с прогрессом."""
+    due_rows, other_rows = topic_overview()
+    books = sorted(due_rows + other_rows, key=lambda r: r["path"].lower())
+    return render(request, "home.html", {
+        "overview": overview(),
+        "week": week_activity(),
+        "books": books,
+    })
 
 def topic_detail(request, pk):
     """Показать страницу темы: подтемы и вкладки «Карточки» или «Конспекты» (?tab=notes)."""

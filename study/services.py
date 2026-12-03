@@ -13,6 +13,7 @@ from .models import CardProgress, ReviewLog
 BOX_DAYS = {0: 0, 1: 1, 2: 3, 3: 7, 4: 14, 5: 30}
 MAX_BOX = 5
 WEAK_MAX_BOX = 2  # слабая карточка: были ошибки и коробка не выше этой
+LEARNED_MIN_BOX = 4  # карточка считается выученной с этой коробки
 
 
 def _topic_ids(topic, own_only):
@@ -53,39 +54,46 @@ def weak_cards():
 
 
 def topic_overview():
-    """Собрать данные для экрана выбора: темы, где есть что повторять, и остальные темы.
+    """Собрать данные для экрана выбора и главной: по каждой теме, где есть собственные карточки.
 
-    Карточки считаются по той теме, в которой лежат, без подтем. Возвращает два списка
-    словарей с ключами topic, path (путь вида «Биология › Ботаника»), due (к повторению)
-    и total (всего карточек), отсортированных по пути.
+    Карточки считаются по той теме, в которой лежат, без подтем. Возвращает два списка словарей
+    (темы, где есть что повторять, и остальные), отсортированных по пути. Ключи словаря:
+    topic, path («Биология › Ботаника»), parent_path (путь родителя или пустая строка),
+    due (к повторению), total (всего), learned (выучено) и percent (процент выученных).
     """
-    due_counts = dict(
-        due_cards().order_by().values_list("topic_id").annotate(n=Count("pk"))
+    due_counts = dict(due_cards().order_by().values_list("topic_id").annotate(n=Count("pk")))
+    total_counts = dict(Card.objects.order_by().values_list("topic_id").annotate(n=Count("pk")))
+    learned_counts = dict(
+        Card.objects.filter(progress__box__gte=LEARNED_MIN_BOX)
+        .order_by().values_list("topic_id").annotate(n=Count("pk"))
     )
-    total_counts = dict(Card.objects.values_list("topic_id").annotate(n=Count("pk")))
     topics = {t.pk: t for t in Topic.objects.all()}
 
     def path(topic):
-        """Собрать путь темы от корня, поднимаясь по родителям."""
+        """Собрать путь темы от корня, поднимаясь по родителям. Для None вернуть пустую строку."""
         names = []
         while topic is not None:
             names.insert(0, topic.name)
             topic = topics.get(topic.parent_id)
         return " › ".join(names)
 
-    rows = [
-        {
-            "topic": topics[pk],
-            "path": path(topics[pk]),
+    rows = []
+    for pk, total in total_counts.items():
+        if pk not in topics:
+            continue
+        topic = topics[pk]
+        learned = learned_counts.get(pk, 0)
+        rows.append({
+            "topic": topic,
+            "path": path(topic),
+            "parent_path": path(topics.get(topic.parent_id)),
             "due": due_counts.get(pk, 0),
             "total": total,
-        }
-        for pk, total in total_counts.items()
-        if pk in topics
-    ]
+            "learned": learned,
+            "percent": round(learned * 100 / total) if total else 0,
+        })
     rows.sort(key=lambda r: r["path"].lower())
     return [r for r in rows if r["due"]], [r for r in rows if not r["due"]]
-
 
 def apply_grade(card, grade, source="study"):
     """Обновить прогресс карточки по оценке (know / almost / dont) и записать её в журнал.
