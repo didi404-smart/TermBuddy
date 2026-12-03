@@ -1,13 +1,11 @@
+"""Данные, которые нужны каждой странице: настройки оформления и дерево тем для бокового меню."""
 from library.models import Topic
-
 from .models import AppSettings
 
 
 def appearance(request):
-    settings_obj, _ = AppSettings.objects.get_or_create(pk=1)
+    """Добавить в каждый шаблон настройки оформления и корневые темы вместе с подтемами."""
     return {
-        "app_settings": settings_obj,
-        "sidebar_topics": Topic.objects.filter(parent=None).prefetch_related(
-            "children"
-        ),
+        "app_settings": AppSettings.load(),
+        "sidebar_topics": Topic.objects.filter(parent=None).prefetch_related("children"),
     }

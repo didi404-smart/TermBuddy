@@ -24,4 +24,5 @@ urlpatterns = [
     path("study/", include("study.urls")),
     path("quiz/", include("quiz.urls")),
     path("stats/", include("stats.urls")),
+    path("appearance/", include("appearance.urls")),
 ]
