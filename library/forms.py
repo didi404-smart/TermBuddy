@@ -1,5 +1,5 @@
 from django import forms
-from .models import Topic, Card
+from .models import Topic, Card, Note
 
 class TopicForm(forms.ModelForm):
     class Meta:
@@ -35,3 +35,21 @@ class CardForm(forms.ModelForm):
         self.fields["back"].label = back
         self.fields["hint"].label = "Ассоциация (необязательно)"
         self.fields["back"].widget.attrs["rows"] = 4
+
+class NoteForm(forms.ModelForm):
+    """Форма конспекта: название и скрытые поля, которые заполняет редактор."""
+
+    class Meta:
+        model = Note
+        fields = ["title", "body", "plain_text"]
+        labels = {"title": "Название"}
+        widgets = {"body": forms.HiddenInput, "plain_text": forms.HiddenInput}
+
+    def clean_body(self):
+        """Проверить, что текст является документом Quill (есть список ops), пустой заменить пустым документом."""
+        body = self.cleaned_data.get("body")
+        if not body:
+            return {"ops": []}
+        if not isinstance(body, dict) or not isinstance(body.get("ops"), list):
+            raise forms.ValidationError("Не удалось прочитать текст конспекта.")
+        return body
