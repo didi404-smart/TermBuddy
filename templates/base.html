@@ -1,13 +1,13 @@
-{% load static %}
+{% load static ui %}
 <!doctype html>
-<html lang="ru" data-theme="{{ app_settings.theme }}" data-accent="{{ app_settings.accent }}"><html lang="ru" data-mode="{{ app_settings.theme }}"
+<html lang="ru" data-mode="{{ app_settings.theme }}"
       data-theme="{% if app_settings.theme == 'dark' %}dark{% else %}light{% endif %}"
       data-accent="{{ app_settings.accent }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-      <script>
-    /* Применяет тему. Режим «как в системе» следит за настройкой ОС. Скрипт стоит до CSS, чтобы страница не мигала. */
+  <script>
+    /* Применяет тему. Режим «как в системе» следит за настройкой ОС. Стоит до CSS, чтобы страница не мигала. */
     (function () {
       var root = document.documentElement;
       var query = window.matchMedia("(prefers-color-scheme: dark)");
@@ -20,32 +20,58 @@
     })();
   </script>
   <title>{% block title %}TermBuddy{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
-    {% block head %}{% endblock %}
+  {% block head %}{% endblock %}
 </head>
-<body>
-  <header class="top">
-    <a class="logo" href="/">TermBuddy</a>
-    <nav class="nav">
-      <a class="btn" href="{% url 'study_choose' %}">Учить</a>
-      <a class="btn pri" href="{% url 'quiz_setup' %}">Тест</a>
-        <a class="btn" href="{% url 'stats' %}">Статистика</a>
-      <a class="btn" href="{% url 'appearance' %}">Оформление</a>
-    </nav>
-  </header>
-  <div class="layout">
-      <aside class="side">
-      <a class="ti" href="{% url 'home' %}">Главная</a>
-      {% for t in sidebar_topics %}
-        <a class="ti" href="{% url 'topic_detail' t.pk %}">{{ t.name }}</a>
-        {% for c in t.children.all %}
-          <a class="ti sub" href="{% url 'topic_detail' c.pk %}">{{ c.name }}</a>
-        {% endfor %}
-      {% endfor %}
-      <a class="btn" style="margin-top:12px" href="{% url 'topic_create' %}">+ Тема</a>
-    </aside>
+<body class="{% block body_class %}{% endblock %}">
+<div class="shell">
+
+  <aside class="side">
+    <a class="brand" href="{% url 'home' %}">TermBuddy</a>
+
+    <div class="rib"><a class="rb{% if request.resolver_match.url_name == 'home' %} on{% endif %}" href="{% url 'home' %}">Главная</a></div>
+
+    {% for t in sidebar_topics %}
+      {% with kids=t.children.all %}
+        {% if kids %}
+          <details class="grp" data-id="{{ t.pk }}"{% if topic.pk == t.pk or topic.parent_id == t.pk %} open{% endif %}>
+            <summary class="rib" style="--tc:{{ t.pk|pastel }}" data-href="{% url 'topic_detail' t.pk %}">
+              <span class="rb{% if topic.pk == t.pk %} on{% endif %}">{{ t.name }}<span class="cnt">{{ kids|length }}</span><span class="chev">›</span></span>
+            </summary>
+            <div class="tags">
+              {% for c in kids %}
+                <a class="tg{% if topic.pk == c.pk %} on{% endif %}" href="{% url 'topic_detail' c.pk %}" style="--tc:{{ c.pk|pastel }}"><span>{{ c.name }}</span></a>
+              {% endfor %}
+            </div>
+          </details>
+        {% else %}
+          <div class="rib" style="--tc:{{ t.pk|pastel }}"><a class="rb{% if topic.pk == t.pk %} on{% endif %}" href="{% url 'topic_detail' t.pk %}">{{ t.name }}</a></div>
+        {% endif %}
+      {% endwith %}
+    {% endfor %}
+
+    <div class="spacer"></div>
+    <a class="btn soft" href="{% url 'topic_create' %}">+ Тема</a>
+  </aside>
+
+  <div class="content">
+    <header class="top">
+      <a class="brand top-brand" href="{% url 'home' %}">TermBuddy</a>
+      <nav class="seg" aria-label="Разделы">
+        <a href="{% url 'study_choose' %}"{% if '/study/' in request.path %} class="on"{% endif %}>Учить</a>
+        <a href="{% url 'quiz_setup' %}"{% if '/quiz/' in request.path %} class="on"{% endif %}>Тест</a>
+        <a href="{% url 'stats' %}"{% if '/stats/' in request.path %} class="on"{% endif %}>Статистика</a>
+        <a href="{% url 'appearance' %}"{% if '/appearance/' in request.path %} class="on"{% endif %}>Оформление</a>
+      </nav>
+    </header>
     <main class="main">{% block content %}{% endblock %}</main>
   </div>
+
+</div>
+<script src="{% static 'js/sidebar.js' %}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>
