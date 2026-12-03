@@ -1,6 +1,7 @@
 # Register your models here.
 from django.contrib import admin
-from .models import Topic, Card, Note
+
+from .models import Card, Note, Topic
 
 
 @admin.register(Topic)

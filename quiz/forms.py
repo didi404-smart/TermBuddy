@@ -1,8 +1,11 @@
 """Формы приложения quiz."""
+
 from django import forms
 from django.utils.html import format_html
+
 from library.models import Topic
 from study.services import topic_cards
+
 from .models import QuizSession
 from .services import MIN_CHOICE_CARDS
 
@@ -24,10 +27,20 @@ class QuizSetupForm(forms.Form):
         widget=forms.RadioSelect(attrs={"class": "choices"}),
         initial=QuizSession.Direction.FORWARD,
         choices=[
-            (QuizSession.Direction.FORWARD,
-             format_html('<span data-dir="fwd">{}</span>', "Слово или термин → перевод или определение")),
-            (QuizSession.Direction.BACKWARD,
-             format_html('<span data-dir="bwd">{}</span>', "Перевод или определение → слово или термин")),
+            (
+                QuizSession.Direction.FORWARD,
+                format_html(
+                    '<span data-dir="fwd">{}</span>',
+                    "Слово или термин → перевод или определение",
+                ),
+            ),
+            (
+                QuizSession.Direction.BACKWARD,
+                format_html(
+                    '<span data-dir="bwd">{}</span>',
+                    "Перевод или определение → слово или термин",
+                ),
+            ),
             (QuizSession.Direction.BOTH, "Оба направления вперемешку"),
         ],
     )

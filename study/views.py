@@ -1,10 +1,12 @@
 """Экраны режима «Учить»: выбор темы, запуск сессии, показ карточки, приём оценки и итоги."""
+
 import random
 
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from library.models import Card, Topic
+
 from .services import apply_grade, due_cards, topic_cards, topic_overview, weak_cards
 
 SESSION_KEY = "study"
@@ -14,11 +16,15 @@ WEAK_SESSION_LIMIT = 20
 def study_choose(request):
     """Показать экран выбора: что повторить сегодня и какие ещё темы можно учить в любое время."""
     due_rows, other_rows = topic_overview()
-    return render(request, "study_choose.html", {
-        "due_rows": due_rows,
-        "other_rows": other_rows,
-        "total_due": sum(r["due"] for r in due_rows),
-    })
+    return render(
+        request,
+        "study_choose.html",
+        {
+            "due_rows": due_rows,
+            "other_rows": other_rows,
+            "total_due": sum(r["due"] for r in due_rows),
+        },
+    )
 
 
 def study_start(request):
@@ -66,14 +72,18 @@ def study_card(request):
         front_label, back_label = "Термин", "Определение"
 
     done = state["total"] - len(state["queue"])
-    return render(request, "study_card.html", {
-        "card": card,
-        "front_label": front_label,
-        "back_label": back_label,
-        "done": done,
-        "total": state["total"],
-        "percent": int(done * 100 / state["total"]) if state["total"] else 0,
-    })
+    return render(
+        request,
+        "study_card.html",
+        {
+            "card": card,
+            "front_label": front_label,
+            "back_label": back_label,
+            "done": done,
+            "total": state["total"],
+            "percent": int(done * 100 / state["total"]) if state["total"] else 0,
+        },
+    )
 
 
 @require_POST
@@ -81,8 +91,12 @@ def study_answer(request):
     """Принять оценку, обновить прогресс и перейти к следующей карточке."""
     state = request.session.get(SESSION_KEY)
     grade = request.POST.get("grade")
-    if (not state or not state["queue"] or grade not in ("know", "almost", "dont")
-            or str(state["queue"][0]) != request.POST.get("card")):
+    if (
+        not state
+        or not state["queue"]
+        or grade not in ("know", "almost", "dont")
+        or str(state["queue"][0]) != request.POST.get("card")
+    ):
         return redirect("study_card")
 
     card_id = state["queue"].pop(0)
@@ -100,5 +114,9 @@ def study_answer(request):
 def study_finish(request):
     """Показать итог сессии: сколько карточек пройдено и как они оценены."""
     state = request.session.get(SESSION_KEY)
-    topic = Topic.objects.filter(pk=state["topic"]).first() if state and state["topic"] else None
+    topic = (
+        Topic.objects.filter(pk=state["topic"]).first()
+        if state and state["topic"]
+        else None
+    )
     return render(request, "study_finish.html", {"state": state, "topic": topic})

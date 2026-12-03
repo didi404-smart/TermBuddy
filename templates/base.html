@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}TermBuddy{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block head %}{% endblock %}
 </head>
 <body>
   <header class="top">
@@ -30,5 +31,6 @@
     </aside>
     <main class="main">{% block content %}{% endblock %}</main>
   </div>
+{% block scripts %}{% endblock %}
 </body>
 </html>

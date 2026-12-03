@@ -1,4 +1,5 @@
 """Расчёт статистики: сводка, прогресс по темам, активность по дням, результаты тестов."""
+
 from datetime import timedelta
 
 from django.db.models import Count, Q
@@ -9,8 +10,8 @@ from quiz.models import QuizSession
 from study.models import ReviewLog
 from study.services import due_cards
 
-LEARNED_MIN_BOX = 4   # карточка считается выученной с этой коробки
-BAR_MAX_PX = 100      # высота самого высокого столбика графика
+LEARNED_MIN_BOX = 4  # карточка считается выученной с этой коробки
+BAR_MAX_PX = 100  # высота самого высокого столбика графика
 WEEKDAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
 EMPTY_COUNTS = {"total": 0, "new": 0, "learning": 0, "learned": 0, "due": 0}
 
@@ -37,14 +38,18 @@ def streak():
 
 def overview():
     """Вернуть сводку: всего карточек, новые, в процессе, выученные, к повторению и активность."""
-    states = [card_state(box) for box in Card.objects.values_list("progress__box", flat=True)]
+    states = [
+        card_state(box) for box in Card.objects.values_list("progress__box", flat=True)
+    ]
     return {
         "total": len(states),
         "new": states.count("new"),
         "learning": states.count("learning"),
         "learned": states.count("learned"),
         "due": due_cards().count(),
-        "reviewed_today": ReviewLog.objects.filter(reviewed_on=timezone.localdate()).count(),
+        "reviewed_today": ReviewLog.objects.filter(
+            reviewed_on=timezone.localdate()
+        ).count(),
         "streak": streak(),
     }
 
@@ -53,7 +58,9 @@ def topic_progress():
     """Вернуть строки таблицы тем в порядке дерева. Счётчики родителя включают его подтемы."""
     today = timezone.localdate()
     own = {}
-    for row in Card.objects.values("topic_id", "progress__box", "progress__next_review"):
+    for row in Card.objects.values(
+        "topic_id", "progress__box", "progress__next_review"
+    ):
         counts = own.setdefault(row["topic_id"], dict(EMPTY_COUNTS))
         state = card_state(row["progress__box"])
         counts["total"] += 1
@@ -77,7 +84,9 @@ def topic_progress():
             for key, value in walk(child, depth + 1).items():
                 counts[key] += value
         row.update(counts)
-        row["percent"] = round(counts["learned"] * 100 / counts["total"]) if counts["total"] else 0
+        row["percent"] = (
+            round(counts["learned"] * 100 / counts["total"]) if counts["total"] else 0
+        )
         return counts
 
     for root in children.get(None, []):
@@ -91,12 +100,20 @@ def week_activity():
     start = today - timedelta(days=6)
     counts = dict(
         ReviewLog.objects.filter(reviewed_on__gte=start)
-        .values_list("reviewed_on").annotate(n=Count("id")).order_by()
+        .values_list("reviewed_on")
+        .annotate(n=Count("id"))
+        .order_by()
     )
     days = []
     for i in range(7):
         day = start + timedelta(days=i)
-        days.append({"label": WEEKDAYS[day.weekday()], "count": counts.get(day, 0), "today": day == today})
+        days.append(
+            {
+                "label": WEEKDAYS[day.weekday()],
+                "count": counts.get(day, 0),
+                "today": day == today,
+            }
+        )
     peak = max(d["count"] for d in days)
     for d in days:
         if d["count"]:
@@ -113,8 +130,12 @@ def recent_quizzes(limit=5):
         .select_related("topic")
         .annotate(
             total=Count("answers"),
-            full=Count("answers", filter=Q(answers__is_correct=True, answers__attempts=1)),
-            partial=Count("answers", filter=Q(answers__is_correct=True, answers__attempts=2)),
+            full=Count(
+                "answers", filter=Q(answers__is_correct=True, answers__attempts=1)
+            ),
+            partial=Count(
+                "answers", filter=Q(answers__is_correct=True, answers__attempts=2)
+            ),
         )
         .order_by("-finished_at")[:limit]
     )

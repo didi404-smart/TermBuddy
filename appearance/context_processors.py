@@ -1,5 +1,6 @@
-from .models import AppSettings
 from library.models import Topic
+
+from .models import AppSettings
 
 
 def appearance(request):

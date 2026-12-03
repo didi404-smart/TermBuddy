@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ note.title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/quill/quill.core.css' %}">{% endblock %}
+{% block content %}
+<p class="muted"><a href="{% url 'topic_detail' topic.pk %}?tab=notes">← {{ topic.name }}</a></p>
+<div class="head">
+  <h1>{{ note.title }}</h1>
+  <div class="actions">
+    <a class="btn pri" href="{% url 'note_edit' note.pk %}">Изменить</a>
+    <a class="btn" href="{% url 'note_delete' note.pk %}">Удалить</a>
+  </div>
+</div>
+<p class="muted small">Обновлено {{ note.updated_at|date:"d.m.Y H:i" }}</p>
+<div class="card note-paper"><div id="viewer"></div></div>
+{{ note.body|json_script:"note-body" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/quill/quill.js' %}"></script>
+<script src="{% static 'js/note-view.js' %}"></script>
+{% endblock %}
