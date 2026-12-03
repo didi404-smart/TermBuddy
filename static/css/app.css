@@ -1,17 +1,20 @@
 /* ===== Цвета и темы ===== */
 :root{
   --bg:#F6F6FB;--surface:#fff;--text:#1B1B2F;--muted:#5B5B75;--border:#E2E2EE;
-  --accent:#4F46E5;--accent-soft:#EEEEFD;--on-accent:#fff;
+  --al:#8C4F61;--sl:#FCD3D8;--ad:#E8A5B5;   /* палитра: акцент (светлая), оттенок, акцент (тёмная) */
+  --accent:var(--al);--accent-soft:var(--sl);--on-accent:#fff;
   --bad:#B42318;--bad-bg:#FEF3F2;--ok:#157347;--ok-bg:#E8F6EE;--warn:#7A4B00;--warn-bg:#FFF4D6;
 }
 [data-theme="dark"]{
   --bg:#15151F;--surface:#1E1E2B;--text:#EDEDF7;--muted:#A9A9C2;--border:#33334A;
+  --accent:var(--ad);--accent-soft:color-mix(in srgb,var(--ad) 22%,#1E1E2B);--on-accent:#1E1218;
   --bad:#FDA29B;--bad-bg:#3A1C1C;--ok:#86E0A8;--ok-bg:#16301F;--warn:#FFD98A;--warn-bg:#3A2E12;
 }
-[data-accent="blue"]{--accent:#1D4ED8;--accent-soft:#DBEAFE}
-[data-accent="pink"]{--accent:#BE185D;--accent-soft:#FCE7F3}
-[data-accent="green"]{--accent:#15803D;--accent-soft:#DCFCE7}
-[data-accent="orange"]{--accent:#C2410C;--accent-soft:#FFEDD5}
+[data-accent="lav"]{--al:#6B5A8E;--sl:#D2C4DA;--ad:#C9B8E8}
+[data-accent="sky"]{--al:#3A6FA3;--sl:#C3D8E6;--ad:#9CC4EA}
+[data-accent="mint"]{--al:#3E7C7A;--sl:#D3EBE4;--ad:#8FD3CB}
+[data-accent="apr"]{--al:#B2582B;--sl:#F8CDB0;--ad:#F5B08A}
+[data-accent="cream"]{--al:#7A6A58;--sl:#ECE0CF;--ad:#E5D4B8}
 
 /* ===== Основа ===== */
 *{box-sizing:border-box}
@@ -162,3 +165,12 @@ body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(
   clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,28% 100%,0 72%);transition:transform .15s}
 .pen:hover{transform:translateY(-4px)}
 .pen.ql-active{transform:translateY(-9px)}
+
+/* ===== Экран «Оформление» ===== */
+.swatches{display:flex;flex-wrap:wrap;gap:18px}
+.form .swatch{position:relative;display:block;width:130px;margin:0;padding:10px;border-radius:12px;
+  background:#fff;color:#1B1B2F;border:1px solid var(--border);cursor:pointer;font-weight:600}
+.form .swatch input{position:absolute;opacity:0;pointer-events:none}
+.swatch .chip{display:block;height:84px;margin-bottom:8px;border-radius:6px;background:var(--c)}
+.swatch:has(input:checked){outline:3px solid var(--accent);outline-offset:3px}
+.swatch:has(input:focus-visible){outline-style:dashed}
