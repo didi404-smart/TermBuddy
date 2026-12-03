@@ -50,7 +50,21 @@ class Card(models.Model):
 
 
 class Note(models.Model):
+    """Конспект темы. Текст хранится в формате Quill Delta (JSON) и отдельно как простой текст."""
+
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="notes")
     title = models.CharField(max_length=200)
-    content = models.TextField(blank=True)  # Markdown
+    body = models.JSONField(default=dict, blank=True)   # {"ops": [...]} — документ Quill
+    plain_text = models.TextField(blank=True)           # тот же текст без оформления
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-updated_at"]
+
+    def __str__(self):
+        return self.title
+
+    def preview(self, length=140):
+        """Вернуть начало конспекта простым текстом для списка конспектов."""
+        text = " ".join(self.plain_text.split())
+        return text if len(text) <= length else text[:length].rstrip() + "…"
