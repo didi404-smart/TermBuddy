@@ -1,22 +1,25 @@
-from django.shortcuts import render
-
-# Create your views here.
+"""Экраны режима «Учить»: запуск сессии, показ карточки, приём оценки и итоги."""
 import random
 
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from library.models import Card, Topic
-from .services import apply_grade, due_cards, topic_cards
+from .services import apply_grade, due_cards, topic_cards, weak_cards
 
 SESSION_KEY = "study"
+WEAK_SESSION_LIMIT = 20
 
 
 def study_start(request):
-    """Собрать очередь и начать. Есть ?topic=<номер>: вся тема, иначе только то, что пора повторить."""
+    """Собрать очередь и начать: ?weak=1 — слабые карточки, ?topic=<номер> — вся тема, иначе то, что пора повторить."""
     topic_id = request.GET.get("topic")
     topic = get_object_or_404(Topic, pk=topic_id) if topic_id else None
-    cards = list(topic_cards(topic) if topic else due_cards())
+
+    if request.GET.get("weak"):
+        cards = list(weak_cards()[:WEAK_SESSION_LIMIT])
+    else:
+        cards = list(topic_cards(topic) if topic else due_cards())
     random.shuffle(cards)
 
     request.session[SESSION_KEY] = {
@@ -68,7 +71,7 @@ def study_answer(request):
     card_id = state["queue"].pop(0)
     card = Card.objects.filter(pk=card_id).first()
     if card:
-        apply_grade(card, grade)
+        apply_grade(card, grade, source="study")
         state["stats"][grade] += 1
         if grade == "dont":
             state["queue"].append(card_id)  # покажем ещё раз в конце
@@ -78,6 +81,7 @@ def study_answer(request):
 
 
 def study_finish(request):
+    """Показать итог сессии: сколько карточек пройдено и как они оценены."""
     state = request.session.get(SESSION_KEY)
     topic = Topic.objects.filter(pk=state["topic"]).first() if state and state["topic"] else None
     return render(request, "study_finish.html", {"state": state, "topic": topic})

@@ -7,4 +7,5 @@ urlpatterns = [
     path("check/", views.quiz_check, name="quiz_check"),
     path("next/", views.quiz_next, name="quiz_next"),
     path("finish/", views.quiz_finish, name="quiz_finish"),
+    path("result/<int:pk>/", views.quiz_result, name="quiz_result"),
 ]

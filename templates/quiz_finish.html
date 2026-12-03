@@ -3,6 +3,7 @@
 {% block content %}
 <div class="study">
   <h1>Тест завершён</h1>
+    <p class="muted">{{ quiz.topic.name }} · {{ quiz.started_at|date:"d.m.Y H:i" }}</p>
   <div class="card">
     <p style="font-size:44px;font-weight:700;color:var(--accent);margin:0">{{ percent }}%</p>
     <p>Баллов: <strong>{{ points }}</strong> из {{ total }}</p>

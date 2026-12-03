@@ -1,12 +1,21 @@
 {% extends "base.html" %}
+{% block title %}Главная{% endblock %}
 {% block content %}
 <h1>Главная</h1>
 <div class="card">
-  <p style="font-size:44px;font-weight:700;color:var(--accent);margin:0">{{ due_count }}</p>
+  <p class="stat-num">{{ overview.due }}</p>
   <p>карточек к повторению сегодня</p>
   <p class="muted">Любую тему можно учить в любое время, даже если сегодня её повторять не нужно.</p>
-  {% if due_count %}<a class="btn pri" href="{% url 'study_start' %}">Начать повторение</a>{% endif %}
+  {% if overview.due %}<a class="btn pri" href="{% url 'study_start' %}">Начать повторение</a>{% endif %}
 </div>
+
+<div class="stats-row">
+  <div class="card"><p class="stat-num sm">{{ overview.total }}</p><p class="muted small">карточек всего</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.learned }}</p><p class="muted small">выучено</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.reviewed_today }}</p><p class="muted small">повторено сегодня</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.streak }}</p><p class="muted small">дней подряд</p></div>
+</div>
+<p><a href="{% url 'stats' %}">Вся статистика →</a></p>
 
 <h2>Все темы</h2>
 {% for t in sidebar_topics %}
