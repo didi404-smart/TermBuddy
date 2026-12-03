@@ -1,25 +1,42 @@
-"""Экраны режима «Учить»: запуск сессии, показ карточки, приём оценки и итоги."""
+"""Экраны режима «Учить»: выбор темы, запуск сессии, показ карточки, приём оценки и итоги."""
 import random
 
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from library.models import Card, Topic
-from .services import apply_grade, due_cards, topic_cards, weak_cards
+from .services import apply_grade, due_cards, topic_cards, topic_overview, weak_cards
 
 SESSION_KEY = "study"
 WEAK_SESSION_LIMIT = 20
 
 
+def study_choose(request):
+    """Показать экран выбора: что повторить сегодня и какие ещё темы можно учить в любое время."""
+    due_rows, other_rows = topic_overview()
+    return render(request, "study_choose.html", {
+        "due_rows": due_rows,
+        "other_rows": other_rows,
+        "total_due": sum(r["due"] for r in due_rows),
+    })
+
+
 def study_start(request):
-    """Собрать очередь и начать: ?weak=1 — слабые карточки, ?topic=<номер> — вся тема, иначе то, что пора повторить."""
+    """Собрать очередь и начать сессию по параметрам адреса.
+
+    ?weak=1 — слабые карточки; ?topic=<номер> — карточки темы; ?due=1 — только те, что пора
+    повторить; ?own=1 — без подтем. Без параметров берётся всё, что пора повторить сегодня.
+    """
     topic_id = request.GET.get("topic")
     topic = get_object_or_404(Topic, pk=topic_id) if topic_id else None
+    own_only = bool(request.GET.get("own"))
 
     if request.GET.get("weak"):
         cards = list(weak_cards()[:WEAK_SESSION_LIMIT])
+    elif request.GET.get("due") or topic is None:
+        cards = list(due_cards(topic, own_only=own_only))
     else:
-        cards = list(topic_cards(topic) if topic else due_cards())
+        cards = list(topic_cards(topic, own_only=own_only))
     random.shuffle(cards)
 
     request.session[SESSION_KEY] = {
