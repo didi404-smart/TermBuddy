@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Итог{% endblock %}
+{% block content %}
+<div class="study">
+  {% if state and state.total %}
+    <h1>Готово!</h1>
+    <div class="card">
+      <p>Пройдено карточек: <strong>{{ state.total }}</strong></p>
+      <p>Знаю: <strong>{{ state.stats.know }}</strong></p>
+      <p>Почти: <strong>{{ state.stats.almost }}</strong></p>
+      <p>Не знаю (с повторами): <strong>{{ state.stats.dont }}</strong></p>
+    </div>
+  {% else %}
+    <h1>Карточек нет</h1>
+    <div class="card">
+      <p>Сегодня повторять нечего. Можно выбрать любую тему и нажать «Учить»: так откроются все её карточки.</p>
+    </div>
+  {% endif %}
+  <div class="grades">
+      <a class="btn" href="{% url 'study_choose' %}">Выбрать другую тему</a>
+    <a class="btn" href="{% url 'home' %}">На главную</a>
+    {% if topic %}
+      <a class="btn pri" href="{% url 'study_start' %}?topic={{ topic.pk }}">Ещё раз</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

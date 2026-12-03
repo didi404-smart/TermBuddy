@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Статистика{% endblock %}
+{% block content %}
+<h1>Статистика</h1>
+
+<div class="stats-row">
+  <div class="card"><p class="stat-num sm">{{ overview.due }}</p><p class="muted small">к повторению сегодня</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.reviewed_today }}</p><p class="muted small">повторено сегодня</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.streak }}</p><p class="muted small">дней подряд</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.total }}</p><p class="muted small">карточек всего</p></div>
+</div>
+
+<h2>Состояние карточек</h2>
+<div class="stats-row">
+  <div class="card"><p class="stat-num sm">{{ overview.new }}</p><p class="muted small">новые</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.learning }}</p><p class="muted small">в процессе</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.learned }}</p><p class="muted small">выучены</p></div>
+</div>
+
+<h2>Последние 7 дней</h2>
+<div class="card">
+  <div class="week">
+    {% for d in week %}
+      <div class="day{% if d.today %} today{% endif %}">
+        <span class="small">{{ d.count }}</span>
+        <div class="col" style="height:{{ d.px }}px"></div>
+        <span class="small muted">{{ d.label }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<h2>Прогресс по темам</h2>
+{% if topics %}
+  <div class="card table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Тема</th><th>Всего</th><th>Новые</th><th>В процессе</th><th>Выучено</th><th>К повторению</th><th>Прогресс</th></tr>
+      </thead>
+      <tbody>
+        {% for r in topics %}
+          <tr>
+            <td><a href="{% url 'topic_detail' r.topic.pk %}" style="margin-left:{{ r.indent }}px">{{ r.topic.name }}</a></td>
+            <td>{{ r.total }}</td>
+            <td>{{ r.new }}</td>
+            <td>{{ r.learning }}</td>
+            <td>{{ r.learned }}</td>
+            <td>{{ r.due }}</td>
+            <td class="progress-cell"><div class="bar"><i style="width:{{ r.percent }}%"></i></div> {{ r.percent }}%</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="muted">Тем пока нет.</p>
+{% endif %}
+
+<div class="head">
+  <h2>Слабые места</h2>
+  {% if weak_total %}<a class="btn pri" href="{% url 'study_start' %}?weak=1">Потренировать слабые</a>{% endif %}
+</div>
+{% for card in weak %}
+  <div class="card row-between">
+    <div>
+      <strong>{{ card.front }}</strong>
+      <p class="muted">{{ card.back|truncatechars:80 }}</p>
+      <p class="muted small">{{ card.topic.name }}</p>
+    </div>
+    <span class="badge">Ошибок: {{ card.progress.wrong_count }}</span>
+  </div>
+{% empty %}
+  <p class="muted">Слабых карточек нет. Они появятся, когда вы начнёте ошибаться, и пропадут, когда карточка закрепится.</p>
+{% endfor %}
+
+<h2>Последние тесты</h2>
+{% for q in quizzes %}
+  <a class="card row-between" href="{% url 'quiz_result' q.pk %}">
+    <span><strong>{{ q.topic.name }}</strong><br><span class="muted small">{{ q.finished_at|date:"d.m.Y H:i" }}</span></span>
+    <span class="badge">{{ q.percent }}%</span>
+  </a>
+{% empty %}
+  <p class="muted">Завершённых тестов пока нет.</p>
+{% endfor %}
+{% endblock %}

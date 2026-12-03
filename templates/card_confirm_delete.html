@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Удалить карточку «{{ card.front }}»?</h1>
+<div class="card">
+  <p>Вместе с ней удалится и прогресс её повторения. Это нельзя отменить.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn pri" type="submit">Да, удалить</button>
+    <a class="btn" href="{% url 'topic_detail' topic.pk %}">Отмена</a>
+  </form>
+</div>
+{% endblock %}

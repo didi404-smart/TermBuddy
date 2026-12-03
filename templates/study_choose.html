@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Что повторить?{% endblock %}
+{% block content %}
+<h1>Что повторить?</h1>
+
+<div class="card row-between">
+  <div>
+    <p class="stat-num sm">{{ total_due }}</p>
+    <p class="muted small">карточек к повторению сегодня</p>
+  </div>
+  {% if total_due %}
+    <a class="btn pri" href="{% url 'study_start' %}">Повторить всё сразу ({{ total_due }})</a>
+  {% endif %}
+</div>
+
+<h2>Пора повторить</h2>
+{% for r in due_rows %}
+  <div class="card row-between">
+    <div>
+      <strong>{{ r.path }}</strong>
+      <p class="muted small">к повторению {{ r.due }} из {{ r.total }}</p>
+      <a class="small" href="{% url 'study_start' %}?topic={{ r.topic.pk }}&own=1">Учить все {{ r.total }}</a>
+    </div>
+    <a class="btn pri" href="{% url 'study_start' %}?topic={{ r.topic.pk }}&due=1&own=1">Повторить {{ r.due }}</a>
+  </div>
+{% empty %}
+  <p class="muted">На сегодня всё повторено. Можно выбрать любую тему ниже и поучить её без очереди.</p>
+{% endfor %}
+
+<h2>Остальные темы</h2>
+<p class="muted">Их тоже можно учить в любое время, даже если повторять пока не нужно.</p>
+{% for r in other_rows %}
+  <div class="card row-between">
+    <div>
+      <strong>{{ r.path }}</strong>
+      <p class="muted small">всё повторено · {{ r.total }} карточек</p>
+    </div>
+    <a class="btn" href="{% url 'study_start' %}?topic={{ r.topic.pk }}&own=1">Учить все {{ r.total }}</a>
+  </div>
+{% empty %}
+  <p class="muted">Других тем пока нет.</p>
+{% endfor %}
+{% endblock %}

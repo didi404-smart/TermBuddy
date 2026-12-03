@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Итог теста{% endblock %}
+{% block content %}
+<div class="study">
+  <h1>Тест завершён</h1>
+    <p class="muted">{{ quiz.topic.name }} · {{ quiz.started_at|date:"d.m.Y H:i" }}</p>
+  <div class="card">
+    <p style="font-size:44px;font-weight:700;color:var(--accent);margin:0">{{ percent }}%</p>
+    <p>Баллов: <strong>{{ points }}</strong> из {{ total }}</p>
+    <p>С первой попытки: <strong>{{ full }}</strong></p>
+    <p>Со второй попытки: <strong>{{ partial }}</strong></p>
+    <p>Ошибок: <strong>{{ mistakes|length }}</strong></p>
+  </div>
+
+  {% if mistakes %}
+    <h2>Над чем поработать</h2>
+    {% for a in mistakes %}
+      <div class="card">
+        {% if a.reversed %}
+          <strong>{{ a.card.back|linebreaksbr }}</strong>
+          <p>{{ a.card.front }}</p>
+        {% else %}
+          <strong>{{ a.card.front }}</strong>
+          <p>{{ a.card.back|linebreaksbr }}</p>
+        {% endif %}
+        {% if a.card.hint %}<p class="muted">Ассоциация: {{ a.card.hint }}</p>{% endif %}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="grades">
+    <a class="btn" href="{% url 'home' %}">На главную</a>
+    <a class="btn pri" href="{% url 'quiz_setup' %}?topic={{ quiz.topic_id }}">Ещё раз</a>
+  </div>
+</div>
+{% endblock %}

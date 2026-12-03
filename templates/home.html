@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Главная</h1>
+<div class="card">
+  <p class="stat-num">{{ overview.due }}</p>
+  <p>карточек к повторению сегодня</p>
+  <p class="muted">Любую тему можно учить в любое время, даже если сегодня её повторять не нужно.</p>
+  {% if overview.due %}<a class="btn pri" href="{% url 'study_choose' %}">Начать повторение</a>{% endif %}
+</div>
+
+<div class="stats-row">
+  <div class="card"><p class="stat-num sm">{{ overview.total }}</p><p class="muted small">карточек всего</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.learned }}</p><p class="muted small">выучено</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.reviewed_today }}</p><p class="muted small">повторено сегодня</p></div>
+  <div class="card"><p class="stat-num sm">{{ overview.streak }}</p><p class="muted small">дней подряд</p></div>
+</div>
+<p><a href="{% url 'stats' %}">Вся статистика →</a></p>
+
+<h2>Все темы</h2>
+{% for t in sidebar_topics %}
+  <div class="card row-between">
+    <a href="{% url 'topic_detail' t.pk %}">{{ t.name }}</a>
+    <a class="btn" href="{% url 'study_start' %}?topic={{ t.pk }}">Учить</a>
+  </div>
+  {% for c in t.children.all %}
+    <div class="card row-between sub-row">
+      <a href="{% url 'topic_detail' c.pk %}">{{ c.name }}</a>
+      <a class="btn" href="{% url 'study_start' %}?topic={{ c.pk }}">Учить</a>
+    </div>
+  {% endfor %}
+{% empty %}
+  <p class="muted">Тем пока нет. Создайте первую кнопкой «+ Тема».</p>
+{% endfor %}
+{% endblock %}

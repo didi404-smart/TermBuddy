@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/quill/quill.core.css' %}">{% endblock %}
+{% block content %}
+<p class="muted"><a href="{{ cancel_url }}">← Назад</a> · {{ topic.name }}</p>
+<h1>{{ title }}</h1>
+
+<form method="post" id="note-form" class="form">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="field">
+    <label for="id_title">Название</label>
+    {{ form.title }}
+    {{ form.title.errors }}
+  </div>
+  {{ form.body }}{{ form.plain_text }}{{ form.body.errors }}
+
+  <div id="toolbar" class="kit">
+    <span class="kg">
+      <button type="button" class="tl ql-bold" title="Жирный · Ctrl+B"><b>Ж</b></button>
+      <button type="button" class="tl ql-italic" title="Курсив · Ctrl+I"><i>К</i></button>
+      <button type="button" class="tl ql-underline" title="Подчёркнутый · Ctrl+U"><u>Ч</u></button>
+    </span>
+    <span class="kg">
+      <button type="button" class="tl ql-header" value="2" title="Заголовок · Ctrl+Alt+1">H</button>
+      <button type="button" class="tl ql-list" value="bullet" title="Список · Ctrl+Shift+8">•</button>
+      <button type="button" class="tl ql-list" value="ordered" title="Нумерованный список">1.</button>
+      <button type="button" class="tl ql-blockquote" title="Блок «Запомни»">❝</button>
+    </span>
+    <span class="kg">
+      <button type="button" class="pen ql-background" value="#f4b6c6" style="--c:#f4b6c6" aria-label="Розовый маркер" title="Маркер · Ctrl+Shift+H"></button>
+      <button type="button" class="pen ql-background" value="#f4e3a1" style="--c:#f4e3a1" aria-label="Жёлтый маркер"></button>
+      <button type="button" class="pen ql-background" value="#bde3d3" style="--c:#bde3d3" aria-label="Мятный маркер"></button>
+      <button type="button" class="pen ql-background" value="#b5d2ea" style="--c:#b5d2ea" aria-label="Голубой маркер"></button>
+      <button type="button" class="tl" id="erase" title="Убрать выделение маркером">⌫</button>
+    </span>
+  </div>
+
+  <div class="card note-paper"><div id="editor"></div></div>
+
+  <p style="margin-top:16px">
+    <button class="btn pri" type="submit">Сохранить</button>
+    <a class="btn" href="{{ cancel_url }}">Отмена</a>
+  </p>
+</form>
+{{ initial_body|json_script:"note-initial" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/quill/quill.js' %}"></script>
+<script src="{% static 'js/note-editor.js' %}"></script>
+{% endblock %}

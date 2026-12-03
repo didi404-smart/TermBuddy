@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}{{ topic.name }}{% endblock %}
+{% block content %}
+<p class="muted">
+  <a href="{% url 'home' %}">Главная</a>
+  {% for a in topic.ancestors %} › <a href="{% url 'topic_detail' a.pk %}">{{ a.name }}</a>{% endfor %}
+</p>
+
+<div class="head">
+  <h1>{{ topic.name }}</h1>
+  <div class="actions">
+    <a class="btn pri" href="{% url 'study_start' %}?topic={{ topic.pk }}">Учить тему</a>
+    <a class="btn" href="{% url 'quiz_setup' %}?topic={{ topic.pk }}">Тест по теме</a>
+    <a class="btn" href="{% url 'topic_create' %}?parent={{ topic.pk }}">+ Подтема</a>
+    <a class="btn" href="{% url 'topic_edit' topic.pk %}">Изменить</a>
+    <a class="btn" href="{% url 'topic_delete' topic.pk %}">Удалить</a>
+  </div>
+</div>
+<p class="muted">{{ topic.get_kind_display }}</p>
+
+{% if children %}
+  <h2>Подтемы</h2>
+  <div class="grid">
+    {% for c in children %}
+      <a class="card" href="{% url 'topic_detail' c.pk %}">{{ c.name }}</a>
+    {% endfor %}
+  </div>
+{% endif %}
+
+<div class="tabs">
+  <a class="tab-link{% if tab == 'cards' %} on{% endif %}" href="?tab=cards">Карточки · {{ cards|length }}</a>
+  <a class="tab-link{% if tab == 'notes' %} on{% endif %}" href="?tab=notes">Конспекты · {{ notes|length }}</a>
+</div>
+
+{% if tab == "notes" %}
+  <div class="head">
+    <h2>Конспекты</h2>
+    <a class="btn pri" href="{% url 'note_create' topic.pk %}">+ Новый конспект</a>
+  </div>
+  <div class="grid">
+    {% for n in notes %}
+      <a class="card" href="{% url 'note_detail' n.pk %}">
+        <strong>{{ n.title }}</strong>
+        <p class="muted small">{{ n.updated_at|date:"d.m.Y" }}</p>
+        <p class="muted">{{ n.preview }}</p>
+      </a>
+    {% empty %}
+      <p class="muted">Конспектов пока нет. Нажмите «+ Новый конспект».</p>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="head">
+    <h2>Карточки</h2>
+    <a class="btn pri" href="{% url 'card_create' topic.pk %}">+ Добавить карточку</a>
+  </div>
+  {% for card in cards %}
+    <div class="card">
+      <div class="head">
+        <strong>{{ card.front }}</strong>
+        <span class="actions">
+          <a class="btn" href="{% url 'card_edit' card.pk %}">Изменить</a>
+          <a class="btn" href="{% url 'card_delete' card.pk %}">Удалить</a>
+        </span>
+      </div>
+      <p>{{ card.back|linebreaksbr }}</p>
+      {% if card.hint %}<p class="muted">Ассоциация: {{ card.hint }}</p>{% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">В этой теме пока нет карточек. Нажмите «+ Добавить карточку».</p>
+  {% endfor %}
+{% endif %}
+{% endblock %}

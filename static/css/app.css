@@ -1,0 +1,176 @@
+/* ===== Цвета и темы ===== */
+:root{
+  --bg:#F6F6FB;--surface:#fff;--text:#1B1B2F;--muted:#5B5B75;--border:#E2E2EE;
+  --al:#8C4F61;--sl:#FCD3D8;--ad:#E8A5B5;   /* палитра: акцент (светлая), оттенок, акцент (тёмная) */
+  --accent:var(--al);--accent-soft:var(--sl);--on-accent:#fff;
+  --bad:#B42318;--bad-bg:#FEF3F2;--ok:#157347;--ok-bg:#E8F6EE;--warn:#7A4B00;--warn-bg:#FFF4D6;
+}
+[data-theme="dark"]{
+  --bg:#15151F;--surface:#1E1E2B;--text:#EDEDF7;--muted:#A9A9C2;--border:#33334A;
+  --accent:var(--ad);--accent-soft:color-mix(in srgb,var(--ad) 22%,#1E1E2B);--on-accent:#1E1218;
+  --bad:#FDA29B;--bad-bg:#3A1C1C;--ok:#86E0A8;--ok-bg:#16301F;--warn:#FFD98A;--warn-bg:#3A2E12;
+}
+[data-accent="lav"]{--al:#6B5A8E;--sl:#D2C4DA;--ad:#C9B8E8}
+[data-accent="sky"]{--al:#3A6FA3;--sl:#C3D8E6;--ad:#9CC4EA}
+[data-accent="mint"]{--al:#3E7C7A;--sl:#D3EBE4;--ad:#8FD3CB}
+[data-accent="apr"]{--al:#B2582B;--sl:#F8CDB0;--ad:#F5B08A}
+[data-accent="cream"]{--al:#7A6A58;--sl:#ECE0CF;--ad:#E5D4B8}
+
+/* ===== Основа ===== */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.muted{color:var(--muted)}
+.small{font-size:13px;margin:0}
+.big{font-size:22px}
+
+/* ===== Верхняя панель и боковое меню ===== */
+.top{display:flex;justify-content:space-between;align-items:center;height:60px;padding:0 24px;
+  background:var(--surface);border-bottom:1px solid var(--border)}
+.logo{font-weight:700;font-size:20px;color:var(--accent);text-decoration:none}
+.nav{display:flex;gap:8px}
+.layout{display:flex;min-height:calc(100vh - 60px)}
+.side{width:260px;flex:none;background:var(--surface);border-right:1px solid var(--border);
+  padding:20px 16px;display:flex;flex-direction:column;gap:4px}
+.ti{padding:10px 12px;border-radius:8px;color:var(--text);text-decoration:none}
+.ti.sub{margin-left:20px;color:var(--muted)}
+.ti:hover{background:var(--accent-soft)}
+.main{flex:1;padding:32px;min-width:0}
+
+/* ===== Кнопки, карточки, ссылки ===== */
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  font:600 15px Inter,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:20px}
+.card + .card{margin-top:12px}
+.main a{color:var(--accent)}
+.main a.btn{color:var(--text)}
+.main a.btn.pri{color:var(--on-accent)}
+.main a.card{color:var(--text);text-decoration:none}
+
+/* ===== Раскладка ===== */
+.head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sub-row{margin-left:24px}
+.card .head{margin-bottom:4px}
+.card .head .btn{min-height:36px;padding:0 12px;font-size:14px}
+
+/* ===== Формы ===== */
+.form p{margin:0 0 16px}
+.form label{display:block;font-weight:600;margin-bottom:6px}
+.form input,.form select{width:100%;min-height:44px;padding:0 12px;border-radius:10px;
+  border:1px solid var(--border);background:var(--bg);color:var(--text);font:inherit}
+.form textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);
+  background:var(--bg);color:var(--text);font:inherit;resize:vertical}
+
+/* Варианты-плитки (направление теста) */
+.form .choices{display:flex;flex-direction:column;gap:8px}
+.form .choices label{display:flex;align-items:center;gap:12px;margin:0;padding:14px 16px;
+  border:1px solid var(--border);border-radius:10px;background:var(--bg);
+  font-weight:500;cursor:pointer}
+.form .choices label:hover{border-color:var(--accent)}
+.form .choices label:has(input:checked){border-color:var(--accent);font-weight:600;
+  background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.form .choices input{width:20px;height:20px;min-height:0;margin:0;flex:none;accent-color:var(--accent)}
+
+/* ===== Режим «Учить» и «Тест»: общее ===== */
+.study{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.bar{height:8px;border-radius:4px;background:var(--border);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.grades{display:flex;gap:12px}
+.grades .btn{flex:1;justify-content:center}
+
+/* Режим «Учить» */
+.study-card{min-height:280px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:12px;text-align:center;padding:32px;cursor:pointer}
+.study-card h1{font-size:40px;margin:0}
+
+/* Режим «Тест» */
+.quiz-prompt{text-align:center;padding:32px}
+.quiz-prompt h1{font-size:32px;margin:8px 0 0;overflow-wrap:anywhere}
+.answer-row{display:flex;gap:12px}
+.answer-row input{flex:1;min-height:52px;padding:0 16px;border-radius:10px;border:2px solid var(--border);
+  background:var(--surface);color:var(--text);font:500 18px Inter,Arial,sans-serif}
+.answer-row input:focus{outline:none;border-color:var(--accent)}
+.answer-row .btn{min-height:52px}
+.msg{margin:0;padding:12px 16px;border-radius:10px}
+.msg.bad{background:var(--bad-bg);color:var(--bad)}
+.msg.ok{background:var(--ok-bg);color:var(--ok)}
+.msg.warn{background:var(--warn-bg);color:var(--warn)}
+
+/* Режим «Тест»: варианты ответа */
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.options .option{min-height:72px;justify-content:flex-start;text-align:left;padding:12px 16px;
+  white-space:normal;overflow-wrap:anywhere}
+.options .option:hover{border-color:var(--accent)}
+@media (max-width:600px){.options{grid-template-columns:1fr}}
+
+/* Поле формы и его ошибка */
+.field{margin-bottom:16px}
+.field .msg{margin-top:8px}
+.errorlist{list-style:none;margin:0 0 12px;padding:12px 16px;border-radius:10px;
+  background:var(--bad-bg);color:var(--bad)}
+
+ /* ===== Статистика ===== */
+.stat-num{font-size:44px;font-weight:700;color:var(--accent);margin:0}
+.stat-num.sm{font-size:28px}
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stats-row .card + .card{margin-top:0}
+.badge{padding:4px 12px;border-radius:999px;font-weight:600;white-space:nowrap;
+  background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+
+.week{display:flex;align-items:flex-end;gap:10px;height:160px}
+.week .day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.week .col{width:100%;max-width:48px;border-radius:6px 6px 0 0;
+  background:color-mix(in srgb,var(--accent) 45%,var(--surface))}
+.week .today .col{background:var(--accent)}
+.week .today .small{font-weight:700}
+
+.table-wrap{overflow-x:auto;padding:0}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+.table th{font-size:13px;color:var(--muted);font-weight:600}
+.table tr:last-child td{border-bottom:0}
+.progress-cell{min-width:140px}
+.progress-cell .bar{display:inline-block;width:80px;vertical-align:middle;margin-right:6px}
+
+/* ===== Конспекты ===== */
+.tabs{display:flex;gap:8px;margin:20px 0 12px}
+.main a.tab-link{padding:8px 16px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);text-decoration:none;font-weight:600}
+.main a.tab-link.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.card p{margin:6px 0 0}
+.note-paper{padding:8px 12px}
+
+/* Редактор и чтение (Quill) */
+.ql-container{font-family:inherit}
+.ql-editor{min-height:340px;font-size:17px;line-height:1.65;color:var(--text)}
+#viewer .ql-editor{min-height:0}
+.ql-editor blockquote{margin:12px 0;padding:12px 16px;border:0;border-radius:8px;
+  background:var(--warn-bg);color:var(--warn)}
+.ql-editor [style*="background-color"]{color:#1B1B2F}
+
+/* Панель инструментов */
+.kit{display:flex;flex-wrap:wrap;margin-bottom:12px;border:1px solid var(--border);
+  border-radius:12px;background:var(--surface)}
+.kg{display:flex;align-items:flex-end;gap:6px;padding:8px 12px;border-right:1px solid var(--border)}
+.kg:last-child{border-right:0}
+.tl{width:40px;height:40px;border-radius:8px;border:1px solid var(--border);background:var(--surface);
+  color:var(--text);font:700 16px Inter,Arial,sans-serif;cursor:pointer}
+.tl:hover,.tl.ql-active{border-color:var(--accent);background:var(--accent-soft)}
+.pen{width:18px;height:46px;border:0;padding:0;cursor:pointer;background:var(--c);
+  clip-path:polygon(0 0,100% 0,100% 72%,72% 100%,28% 100%,0 72%);transition:transform .15s}
+.pen:hover{transform:translateY(-4px)}
+.pen.ql-active{transform:translateY(-9px)}
+
+/* ===== Экран «Оформление» ===== */
+.swatches{display:flex;flex-wrap:wrap;gap:18px}
+.form .swatch{position:relative;display:block;width:130px;margin:0;padding:10px;border-radius:12px;
+  background:#fff;color:#1B1B2F;border:1px solid var(--border);cursor:pointer;font-weight:600}
+.form .swatch input{position:absolute;opacity:0;pointer-events:none}
+.swatch .chip{display:block;height:84px;margin-bottom:8px;border-radius:6px;background:var(--c)}
+.swatch:has(input:checked){outline:3px solid var(--accent);outline-offset:3px}
+.swatch:has(input:focus-visible){outline-style:dashed}

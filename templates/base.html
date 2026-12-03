@@ -1,0 +1,51 @@
+{% load static %}
+<!doctype html>
+<html lang="ru" data-theme="{{ app_settings.theme }}" data-accent="{{ app_settings.accent }}"><html lang="ru" data-mode="{{ app_settings.theme }}"
+      data-theme="{% if app_settings.theme == 'dark' %}dark{% else %}light{% endif %}"
+      data-accent="{{ app_settings.accent }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+      <script>
+    /* Применяет тему. Режим «как в системе» следит за настройкой ОС. Скрипт стоит до CSS, чтобы страница не мигала. */
+    (function () {
+      var root = document.documentElement;
+      var query = window.matchMedia("(prefers-color-scheme: dark)");
+      window.applyTheme = function (mode) {
+        root.dataset.mode = mode;
+        root.dataset.theme = mode === "system" ? (query.matches ? "dark" : "light") : mode;
+      };
+      window.applyTheme(root.dataset.mode);
+      query.addEventListener("change", function () { window.applyTheme(root.dataset.mode); });
+    })();
+  </script>
+  <title>{% block title %}TermBuddy{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="top">
+    <a class="logo" href="/">TermBuddy</a>
+    <nav class="nav">
+      <a class="btn" href="{% url 'study_choose' %}">Учить</a>
+      <a class="btn pri" href="{% url 'quiz_setup' %}">Тест</a>
+        <a class="btn" href="{% url 'stats' %}">Статистика</a>
+      <a class="btn" href="{% url 'appearance' %}">Оформление</a>
+    </nav>
+  </header>
+  <div class="layout">
+      <aside class="side">
+      <a class="ti" href="{% url 'home' %}">Главная</a>
+      {% for t in sidebar_topics %}
+        <a class="ti" href="{% url 'topic_detail' t.pk %}">{{ t.name }}</a>
+        {% for c in t.children.all %}
+          <a class="ti sub" href="{% url 'topic_detail' c.pk %}">{{ c.name }}</a>
+        {% endfor %}
+      {% endfor %}
+      <a class="btn" style="margin-top:12px" href="{% url 'topic_create' %}">+ Тема</a>
+    </aside>
+    <main class="main">{% block content %}{% endblock %}</main>
+  </div>
+{% block scripts %}{% endblock %}
+</body>
+</html>
