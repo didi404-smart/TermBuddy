@@ -17,6 +17,7 @@
     </div>
   {% endif %}
   <div class="grades">
+      <a class="btn" href="{% url 'study_choose' %}">Выбрать другую тему</a>
     <a class="btn" href="{% url 'home' %}">На главную</a>
     {% if topic %}
       <a class="btn pri" href="{% url 'study_start' %}?topic={{ topic.pk }}">Ещё раз</a>
