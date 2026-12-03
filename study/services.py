@@ -1,10 +1,12 @@
 """Логика режима «Учить»: выбор карточек и алгоритм повторения (коробки Лейтнера)."""
+
 from datetime import timedelta
 
 from django.db.models import Count, Q
 from django.utils import timezone
 
 from library.models import Card, Topic
+
 from .models import CardProgress, ReviewLog
 
 # Через сколько дней повторять карточку из каждой коробки
@@ -34,13 +36,17 @@ def due_cards(topic=None, own_only=False):
 
 def topic_cards(topic, own_only=False):
     """Вернуть все карточки темы независимо от даты повторения (с подтемами, если не задано own_only)."""
-    return Card.objects.filter(topic_id__in=_topic_ids(topic, own_only)).select_related("topic")
+    return Card.objects.filter(topic_id__in=_topic_ids(topic, own_only)).select_related(
+        "topic"
+    )
 
 
 def weak_cards():
     """Вернуть слабые карточки: в них были ошибки, и они ещё не закрепились. Больше ошибок идут первыми."""
     return (
-        Card.objects.filter(progress__wrong_count__gt=0, progress__box__lte=WEAK_MAX_BOX)
+        Card.objects.filter(
+            progress__wrong_count__gt=0, progress__box__lte=WEAK_MAX_BOX
+        )
         .select_related("topic", "progress")
         .order_by("-progress__wrong_count", "pk")
     )
@@ -53,7 +59,9 @@ def topic_overview():
     словарей с ключами topic, path (путь вида «Биология › Ботаника»), due (к повторению)
     и total (всего карточек), отсортированных по пути.
     """
-    due_counts = dict(due_cards().order_by().values_list("topic_id").annotate(n=Count("pk")))
+    due_counts = dict(
+        due_cards().order_by().values_list("topic_id").annotate(n=Count("pk"))
+    )
     total_counts = dict(Card.objects.values_list("topic_id").annotate(n=Count("pk")))
     topics = {t.pk: t for t in Topic.objects.all()}
 
@@ -66,7 +74,12 @@ def topic_overview():
         return " › ".join(names)
 
     rows = [
-        {"topic": topics[pk], "path": path(topics[pk]), "due": due_counts.get(pk, 0), "total": total}
+        {
+            "topic": topics[pk],
+            "path": path(topics[pk]),
+            "due": due_counts.get(pk, 0),
+            "total": total,
+        }
         for pk, total in total_counts.items()
         if pk in topics
     ]

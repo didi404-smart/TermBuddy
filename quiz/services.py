@@ -1,4 +1,5 @@
 """Логика теста: проверка введённых ответов и подготовка вариантов для выбора."""
+
 import random
 import re
 from difflib import SequenceMatcher

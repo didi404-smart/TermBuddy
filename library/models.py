@@ -1,5 +1,3 @@
-from django.db import models
-
 # Create your models here.
 from django.db import models
 
@@ -54,8 +52,8 @@ class Note(models.Model):
 
     topic = models.ForeignKey(Topic, on_delete=models.CASCADE, related_name="notes")
     title = models.CharField(max_length=200)
-    body = models.JSONField(default=dict, blank=True)   # {"ops": [...]} — документ Quill
-    plain_text = models.TextField(blank=True)           # тот же текст без оформления
+    body = models.JSONField(default=dict, blank=True)  # {"ops": [...]} — документ Quill
+    plain_text = models.TextField(blank=True)  # тот же текст без оформления
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

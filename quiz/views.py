@@ -1,4 +1,5 @@
 """Экраны теста: настройка, вопрос, проверка ответа, переход дальше и итоги."""
+
 import random
 
 from django.shortcuts import get_object_or_404, redirect, render
@@ -7,6 +8,7 @@ from django.views.decorators.http import require_POST
 
 from library.models import Card, Topic
 from study.services import apply_grade, topic_cards
+
 from .forms import QuizSetupForm
 from .models import QuizAnswer, QuizSession
 from .services import answer_text, build_options, is_correct
@@ -33,7 +35,7 @@ def chosen_option(question, raw_index):
     """Вернуть текст выбранного варианта по его номеру или None, если номер некорректен."""
     try:
         index = int(raw_index)
-    except (TypeError, ValueError):
+    except TypeError, ValueError:
         return None
     options = question.get("options") or []
     if 0 <= index < len(options):
@@ -54,7 +56,7 @@ def quiz_setup(request):
         random.shuffle(cards)
         pool = list(cards)  # все карточки темы: из них берутся неверные варианты
         if data["question_count"]:
-            cards = cards[:data["question_count"]]
+            cards = cards[: data["question_count"]]
 
         questions = []
         for card in cards:
@@ -73,12 +75,14 @@ def quiz_setup(request):
                 options = build_options(card, flipped, pool)
                 if options is None:  # не хватило разных вариантов: спрашиваем с вводом
                     mode = "typed"
-            questions.append({
-                "card": card.pk,
-                "reversed": flipped,
-                "mode": str(mode),
-                "options": options,
-            })
+            questions.append(
+                {
+                    "card": card.pk,
+                    "reversed": flipped,
+                    "mode": str(mode),
+                    "options": options,
+                }
+            )
 
         quiz = QuizSession.objects.create(
             topic=data["topic"],
@@ -97,7 +101,9 @@ def quiz_setup(request):
         return redirect("quiz_question")
 
     topic_kinds = {t.pk: t.kind for t in Topic.objects.all()}
-    return render(request, "quiz_setup.html", {"form": form, "topic_kinds": topic_kinds})
+    return render(
+        request, "quiz_setup.html", {"form": form, "topic_kinds": topic_kinds}
+    )
 
 
 def quiz_question(request):
@@ -117,7 +123,9 @@ def quiz_question(request):
 
     front_label, back_label = labels(card.topic)
     flipped = q["reversed"]
-    prompt_label, answer_label = (back_label, front_label) if flipped else (front_label, back_label)
+    prompt_label, answer_label = (
+        (back_label, front_label) if flipped else (front_label, back_label)
+    )
     answer = answer_text(card, flipped)
     total = len(state["questions"])
     mode = q.get("mode", "typed")
@@ -126,33 +134,42 @@ def quiz_question(request):
     if mode == "choice":
         # После первой ошибки неверно выбранный вариант убираем
         options = [
-            (i, text) for i, text in enumerate(q["options"])
+            (i, text)
+            for i, text in enumerate(q["options"])
             if not (state["phase"] == "hint" and text == state["last_answer"])
         ]
 
-    return render(request, "quiz_question.html", {
-        "card": card,
-        "mode": mode,
-        "options": options,
-        "phase": state["phase"],
-        "attempt": state["attempt"],
-        "last_answer": state["last_answer"],
-        "prompt": card.back if flipped else card.front,
-        "prompt_label": prompt_label,
-        "answer_label": answer_label.lower(),
-        "answer": answer,
-        "hint": card.hint or f"ответ начинается на «{answer[:1]}»",
-        "number": state["index"] + 1,
-        "total": total,
-        "percent": int(state["index"] * 100 / total),
-    })
+    return render(
+        request,
+        "quiz_question.html",
+        {
+            "card": card,
+            "mode": mode,
+            "options": options,
+            "phase": state["phase"],
+            "attempt": state["attempt"],
+            "last_answer": state["last_answer"],
+            "prompt": card.back if flipped else card.front,
+            "prompt_label": prompt_label,
+            "answer_label": answer_label.lower(),
+            "answer": answer,
+            "hint": card.hint or f"ответ начинается на «{answer[:1]}»",
+            "number": state["index"] + 1,
+            "total": total,
+            "percent": int(state["index"] * 100 / total),
+        },
+    )
 
 
 @require_POST
 def quiz_check(request):
     """Проверить ответ: верно, первая ошибка (подсказка) или вторая ошибка (показ ответа)."""
     state = request.session.get(SESSION_KEY)
-    if not state or state["index"] >= len(state["questions"]) or state["phase"] not in ("ask", "hint"):
+    if (
+        not state
+        or state["index"] >= len(state["questions"])
+        or state["phase"] not in ("ask", "hint")
+    ):
         return redirect("quiz_question")
 
     q = state["questions"][state["index"]]
@@ -180,8 +197,12 @@ def quiz_check(request):
     def save_answer(is_right):
         """Записать результат законченного вопроса и обновить прогресс карточки."""
         QuizAnswer.objects.create(
-            session_id=state["session_id"], card=card, asked_as=q.get("mode", "typed"),
-            reversed=q["reversed"], attempts=attempt, is_correct=is_right,
+            session_id=state["session_id"],
+            card=card,
+            asked_as=q.get("mode", "typed"),
+            reversed=q["reversed"],
+            attempts=attempt,
+            is_correct=is_right,
         )
         if not is_right:
             grade = "dont"
@@ -225,8 +246,12 @@ def result_context(quiz):
     total = len(answers)
     points = full + partial * 0.5
     return {
-        "quiz": quiz, "total": total, "full": full, "partial": partial,
-        "mistakes": mistakes, "points": points,
+        "quiz": quiz,
+        "total": total,
+        "full": full,
+        "partial": partial,
+        "mistakes": mistakes,
+        "points": points,
         "percent": round(points * 100 / total) if total else 0,
     }
 
