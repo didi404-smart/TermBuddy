@@ -6,7 +6,7 @@
   <p class="stat-num">{{ overview.due }}</p>
   <p>карточек к повторению сегодня</p>
   <p class="muted">Любую тему можно учить в любое время, даже если сегодня её повторять не нужно.</p>
-  {% if overview.due %}<a class="btn pri" href="{% url 'study_start' %}">Начать повторение</a>{% endif %}
+  {% if overview.due %}<a class="btn pri" href="{% url 'study_choose' %}">Начать повторение</a>{% endif %}
 </div>
 
 <div class="stats-row">
