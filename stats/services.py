@@ -49,7 +49,7 @@ def overview():
         "learned_percent": round(learned * 100 / total) if total else 0,
         "due": due,
         "due_percent": round(due * 100 / total) if total else 0,
-        "reviewed_today": ReviewLog.objects.filter(reviewed_on=timezone.localdate()).count(),
+        "reviewed_today": ReviewLog.objects.filter(reviewed_on=timezone.localdate(), card__isnull=False).values("card").distinct().count(),
         "streak": streak(),
         "ontrack_percent": 100 if not due else round((total - due) * 100 / total),
     }
@@ -101,7 +101,7 @@ def week_activity():
     start = today - timedelta(days=6)
     counts = dict(
         ReviewLog.objects.filter(reviewed_on__gte=start)
-        .values_list("reviewed_on").annotate(n=Count("id")).order_by()
+        .values_list("reviewed_on").annotate(n=Count("card", distinct=True)).order_by()
     )
     days = []
     for i in range(7):

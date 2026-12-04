@@ -21,7 +21,7 @@
       {% for p in palettes %}
         <label class="swatch">
           <input type="radio" name="accent" value="{{ p.value }}"{% if form.accent.value == p.value %} checked{% endif %}>
-          <span class="chip" style="--c:{{ p.color }}"></span>{{ p.label }}
+          <span class="chip" style="--c:{{ p.color }};--a:{{ p.strong }}"></span>
         </label>
       {% endfor %}
     </div>

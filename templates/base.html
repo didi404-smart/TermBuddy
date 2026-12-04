@@ -32,33 +32,34 @@
   <aside class="side">
     <a class="brand" href="{% url 'home' %}">TermBuddy</a>
 
-    <div class="rib"><a class="rb{% if request.resolver_match.url_name == 'home' %} on{% endif %}" href="{% url 'home' %}">Главная</a></div>
+    <div class="tree">
+      <div class="rib"><a class="rb{% if request.resolver_match.url_name == 'home' %} on{% endif %}" href="{% url 'home' %}">Главная</a></div>
 
-        {% for node in sidebar_tree %}
-      {% if node.kids %}
-        <details class="grp" data-id="{{ node.topic.pk }}"{% if topic.pk in node.ids %} open{% endif %}>
-          <summary class="rib" style="--tc:{{ node.topic.pk|pastel }}" data-href="{% url 'topic_detail' node.topic.pk %}"{% if topic.pk == node.topic.pk %} data-current="1"{% endif %}>
-            <span class="rb{% if topic.pk == node.topic.pk %} on{% endif %}">{{ node.topic.name }}<span class="cnt">{{ node.kids|length }}</span><span class="chev" role="button" tabindex="0" aria-label="Свернуть или развернуть">›</span></span>
-          </summary>
-          <div class="tags">{% include "_sidebar_kids.html" with kids=node.kids depth=1 %}</div>
-        </details>
-      {% else %}
-        <div class="rib" style="--tc:{{ node.topic.pk|pastel }}"><a class="rb{% if topic.pk == node.topic.pk %} on{% endif %}" href="{% url 'topic_detail' node.topic.pk %}">{{ node.topic.name }}</a></div>
-      {% endif %}
-    {% endfor %}
+      {% for node in sidebar_tree %}
+        {% if node.kids %}
+          <details class="grp" data-id="{{ node.topic.pk }}"{% if topic.pk in node.ids %} open{% endif %}>
+            <summary class="rib" style="--tc:{{ node.topic.pk|pastel }}" data-href="{% url 'topic_detail' node.topic.pk %}"{% if topic.pk == node.topic.pk %} data-current="1"{% endif %}>
+              <span class="rb{% if topic.pk == node.topic.pk %} on{% endif %}">{{ node.topic.name }}<span class="cnt">{{ node.kids|length }}</span><span class="chev" role="button" tabindex="0" aria-label="Свернуть или развернуть">›</span></span>
+            </summary>
+            <div class="tags">{% include "_sidebar_kids.html" with kids=node.kids depth=1 %}</div>
+          </details>
+        {% else %}
+          <div class="rib" style="--tc:{{ node.topic.pk|pastel }}"><a class="rb{% if topic.pk == node.topic.pk %} on{% endif %}" href="{% url 'topic_detail' node.topic.pk %}">{{ node.topic.name }}</a></div>
+        {% endif %}
+      {% endfor %}
+    </div>
 
-    <div class="spacer"></div>
-    <a class="btn soft" href="{% url 'topic_create' %}">+ Тема</a>
+    <div class="pin"><a class="btn soft" href="{% url 'topic_create' %}">+ Тема</a></div>
   </aside>
 
   <div class="content">
     <header class="top">
       <a class="brand top-brand" href="{% url 'home' %}">TermBuddy</a>
-      <nav class="seg" aria-label="Разделы">
-        <a href="{% url 'study_choose' %}"{% if '/study/' in request.path %} class="on"{% endif %}>Учить</a>
-        <a href="{% url 'quiz_setup' %}"{% if '/quiz/' in request.path %} class="on"{% endif %}>Тест</a>
-        <a href="{% url 'stats' %}"{% if '/stats/' in request.path %} class="on"{% endif %}>Статистика</a>
-        <a href="{% url 'appearance' %}"{% if '/appearance/' in request.path %} class="on"{% endif %}>Оформление</a>
+      <nav class="bms" aria-label="Разделы">
+        <a class="bm{% if '/study/' in request.path %} on{% endif %}" style="--tc:#F8CDB0" href="{% url 'study_choose' %}">Учить</a>
+        <a class="bm{% if '/quiz/' in request.path %} on{% endif %}" style="--tc:#C3D8E6" href="{% url 'quiz_setup' %}">Тест</a>
+        <a class="bm{% if '/stats/' in request.path %} on{% endif %}" style="--tc:#D8EBE5" href="{% url 'stats' %}">Статистика</a>
+        <a class="bm{% if '/appearance/' in request.path %} on{% endif %}" style="--tc:#D2C4DA" href="{% url 'appearance' %}">Оформление</a>
       </nav>
     </header>
     <main class="main">{% block content %}{% endblock %}</main>

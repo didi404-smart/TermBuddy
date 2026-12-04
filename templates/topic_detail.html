@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}{{ topic.name }}{% endblock %}
 {% block content %}
 <p class="muted">
@@ -11,21 +12,26 @@
   <div class="actions">
     <a class="btn pri" href="{% url 'study_start' %}?topic={{ topic.pk }}">Учить тему</a>
     <a class="btn" href="{% url 'quiz_setup' %}?topic={{ topic.pk }}">Тест по теме</a>
-    <a class="btn" href="{% url 'topic_create' %}?parent={{ topic.pk }}">+ Подтема</a>
     <a class="btn" href="{% url 'topic_edit' topic.pk %}">Изменить</a>
     <a class="btn" href="{% url 'topic_delete' topic.pk %}">Удалить</a>
   </div>
 </div>
 <p class="muted">{{ topic.get_kind_display }}</p>
 
-{% if children %}
-  <h2>Подтемы</h2>
-  <div class="grid">
-    {% for c in children %}
-      <a class="card" href="{% url 'topic_detail' c.pk %}">{{ c.name }}</a>
-    {% endfor %}
-  </div>
-{% endif %}
+<h2 class="tape">Подтемы</h2>
+<div class="foldgrid">
+  {% for c in children %}
+    <a class="fold" href="{% url 'topic_detail' c.pk %}" style="--tc:{{ c.pk|pastel }}">
+      <span class="fold-in">
+        <span class="ft">{{ c.name }}</span>
+        <span class="small">{{ c.cards.count|ru_plural:"карточка,карточки,карточек" }}</span>
+      </span>
+    </a>
+  {% endfor %}
+  <a class="fold new" href="{% url 'topic_create' %}?parent={{ topic.pk }}">
+    <span class="fold-in"><span class="ft">+ Подтема</span></span>
+  </a>
+</div>
 
 <div class="tabs">
   <a class="tab-link{% if tab == 'cards' %} on{% endif %}" href="?tab=cards">Карточки · {{ cards|length }}</a>
@@ -34,7 +40,7 @@
 
 {% if tab == "notes" %}
   <div class="head">
-    <h2>Конспекты</h2>
+    <h2 class="tape">Конспекты</h2>
     <a class="btn pri" href="{% url 'note_create' topic.pk %}">+ Новый конспект</a>
   </div>
   <div class="grid">
@@ -48,12 +54,9 @@
       <p class="muted">Конспектов пока нет. Нажмите «+ Новый конспект».</p>
     {% endfor %}
   </div>
-  {% if notes %}
-    <p style="margin-top:18px"><a class="btn pri" href="{% url 'note_create' topic.pk %}">+ Новый конспект</a></p>
-  {% endif %}
 {% else %}
   <div class="head">
-    <h2>Карточки</h2>
+    <h2 class="tape">Карточки</h2>
     <a class="btn pri" href="{% url 'card_create' topic.pk %}">+ Добавить карточку</a>
   </div>
   {% for card in cards %}
@@ -71,8 +74,5 @@
   {% empty %}
     <p class="muted">В этой теме пока нет карточек. Нажмите «+ Добавить карточку».</p>
   {% endfor %}
-  {% if cards %}
-    <p style="margin-top:18px"><a class="btn pri" href="{% url 'card_create' topic.pk %}">+ Добавить карточку</a></p>
-  {% endif %}
 {% endif %}
 {% endblock %}

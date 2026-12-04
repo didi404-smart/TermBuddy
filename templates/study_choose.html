@@ -10,7 +10,7 @@
     <p><strong>{{ total_due|ru_word:"карточка к повторению сегодня,карточки к повторению сегодня,карточек к повторению сегодня" }}</strong></p>
   </div>
   {% if total_due %}
-    <a class="btn pri" href="{% url 'study_start' %}">Повторить всё сразу ({{ total_due }})</a>
+    <a class="btn pri" href="{% url 'quiz_review' %}">Повторить всё сразу ({{ total_due }})</a>
   {% endif %}
 </div>
 
@@ -20,7 +20,7 @@
     <div>
       <h3>{{ r.path }}</h3>
       <p class="muted small">к повторению {{ r.due }} из {{ r.total }}</p>
-      <a class="small" href="{% url 'study_start' %}?topic={{ r.topic.pk }}&own=1">Учить все {{ r.total }}</a>
+      <a class="small" href="{% url 'quiz_review' %}?topic={{ r.topic.pk }}&own=1">Учить все {{ r.total }}</a>
     </div>
     <a class="btn pri" href="{% url 'study_start' %}?topic={{ r.topic.pk }}&due=1&own=1">Повторить {{ r.due }}</a>
   </div>

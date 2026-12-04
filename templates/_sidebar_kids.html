@@ -1,8 +1,13 @@
 {% load ui %}
 {% for kid in kids %}
-  <a class="tg{% if depth > 1 %} deep{% endif %}{% if topic.pk == kid.topic.pk %} on{% endif %}"
-     href="{% url 'topic_detail' kid.topic.pk %}" style="--tc:{{ kid.topic.pk|pastel }}"><span>{{ kid.topic.name }}</span></a>
   {% if kid.kids %}
-    <div class="tags nested">{% include "_sidebar_kids.html" with kids=kid.kids depth=depth|add:1 %}</div>
+    <details class="grp" data-id="{{ kid.topic.pk }}"{% if topic.pk in kid.ids %} open{% endif %}>
+      <summary class="tg{% if depth > 1 %} deep{% endif %}{% if topic.pk == kid.topic.pk %} on{% endif %}" style="--tc:{{ kid.topic.pk|pastel }}" data-href="{% url 'topic_detail' kid.topic.pk %}"{% if topic.pk == kid.topic.pk %} data-current="1"{% endif %}>
+        <span>{{ kid.topic.name }}<i class="chev" role="button" tabindex="0" aria-label="Свернуть или развернуть">›</i></span>
+      </summary>
+      <div class="tags">{% include "_sidebar_kids.html" with kids=kid.kids depth=depth|add:1 %}</div>
+    </details>
+  {% else %}
+    <a class="tg{% if depth > 1 %} deep{% endif %}{% if topic.pk == kid.topic.pk %} on{% endif %}" href="{% url 'topic_detail' kid.topic.pk %}" style="--tc:{{ kid.topic.pk|pastel }}"><span>{{ kid.topic.name }}</span></a>
   {% endif %}
 {% endfor %}

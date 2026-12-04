@@ -15,7 +15,8 @@ def appearance_settings(request):
         return redirect(reverse("appearance") + "?saved=1")
 
     palettes = [
-        {"value": value, "label": label, "color": PALETTE_COLORS[value]}
+        {"value": value, "label": label,
+         "color": PALETTE_COLORS[value][0], "strong": PALETTE_COLORS[value][1]}
         for value, label in AppSettings.Palette.choices
     ]
     return render(request, "appearance.html", {

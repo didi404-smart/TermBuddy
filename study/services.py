@@ -98,11 +98,23 @@ def topic_overview():
 def apply_grade(card, grade, source="study"):
     """Обновить прогресс карточки по оценке (know / almost / dont) и записать её в журнал.
 
-    `source` показывает, откуда пришла оценка: "study" (режим «Учить») или "quiz" (тест).
+    `source`: "study" (режим «Учить») или "quiz" (тест). Режим «Учить» только понижает:
+    «знаю» положение карточки не меняет, «почти» опускает её на коробку, «не знаю» возвращает в первую.
+    Тест, наоборот, может и продвигать: верно с 1-й попытки — на коробку вперёд.
     """
+    if source == "study" and grade == "know":
+        ReviewLog.objects.create(card=card, grade=grade, source=source)  # только отметка активности
+        return
+
     progress, _ = CardProgress.objects.get_or_create(card=card)
 
-    if grade == "know":
+    if source == "study":
+        if grade == "dont":
+            progress.box = 0
+            progress.wrong_count += 1
+        else:  # "almost"
+            progress.box = max(progress.box - 1, 0)
+    elif grade == "know":
         progress.box = min(progress.box + 1, MAX_BOX)
         progress.correct_count += 1
     elif grade == "almost":
