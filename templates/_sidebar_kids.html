@@ -1,3 +1,4 @@
+{% load ui %}
 {% for kid in kids %}
   <a class="tg{% if depth > 1 %} deep{% endif %}{% if topic.pk == kid.topic.pk %} on{% endif %}"
      href="{% url 'topic_detail' kid.topic.pk %}" style="--tc:{{ kid.topic.pk|pastel }}"><span>{{ kid.topic.name }}</span></a>
