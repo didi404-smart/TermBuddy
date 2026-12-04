@@ -273,3 +273,11 @@ summary.rib:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sticky-grid .sticky:nth-child(3n){transform:rotate(-1deg)}
 
 @media (max-width:900px){.hero{grid-template-columns:1fr}}
+
+/* ===== Вложенные темы в меню и стрелка-переключатель ===== */
+.tags .tags{margin:2px 0 4px 18px;gap:8px}
+.tg.deep{width:150px}
+.tg.deep span{padding:6px 12px 7px;font-size:18px}
+.rb .chev{margin:-4px -6px -4px auto;padding:4px 8px;border-radius:6px;cursor:pointer}
+.rb .chev:hover{background:rgba(255,255,255,.45)}
+.rb .chev:focus-visible{outline:2px solid var(--accent)}
