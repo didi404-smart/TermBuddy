@@ -1,14 +1,17 @@
 """Настройки оформления приложения."""
 from django.db import models
 
-# Цвет образца для каждой палитры на экране «Оформление»
+# Для каждой палитры: пастельный оттенок и основной цвет (для образца на экране «Оформление»)
 PALETTE_COLORS = {
-    "rose": "#FCD3D8",
-    "lav": "#D2C4DA",
-    "sky": "#C3D8E6",
-    "mint": "#D3EBE4",
-    "apr": "#F8CDB0",
-    "cream": "#ECE0CF",
+    "rose": ("#FCD3D8", "#8C4F61"),
+    "lav": ("#D2C4DA", "#6B5A8E"),
+    "sky": ("#C3D8E6", "#3A6FA3"),
+    "mint": ("#D3EBE4", "#3E7C7A"),
+    "apr": ("#F8CDB0", "#B2582B"),
+    "cream": ("#ECE0CF", "#7A6A58"),
+    "wine": ("#E8C3CB", "#7D2840"),
+    "cherry": ("#F2C5C6", "#A33A46"),
+    "graphite": ("#D8D8DD", "#484850"),
 }
 
 
@@ -27,6 +30,9 @@ class AppSettings(models.Model):
         MINT = "mint", "Мята"
         APR = "apr", "Абрикос"
         CREAM = "cream", "Сливки"
+        WINE = "wine", "Вино"
+        CHERRY = "cherry", "Вишня"
+        GRAPHITE = "graphite", "Графит"
 
     theme = models.CharField(max_length=10, choices=Theme.choices, default=Theme.LIGHT)
     accent = models.CharField(max_length=10, choices=Palette.choices, default=Palette.ROSE)
@@ -36,7 +42,7 @@ class AppSettings(models.Model):
         """Вернуть единственную запись настроек: создать её, если нет, и заменить устаревшие значения."""
         obj, _ = cls.objects.get_or_create(pk=1)
         changed = False
-        if obj.accent not in cls.Palette.values:  # например, прежний «indigo»
+        if obj.accent not in cls.Palette.values:
             obj.accent = cls.Palette.ROSE
             changed = True
         if obj.theme not in cls.Theme.values:
