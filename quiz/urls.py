@@ -9,4 +9,5 @@ urlpatterns = [
     path("next/", views.quiz_next, name="quiz_next"),
     path("finish/", views.quiz_finish, name="quiz_finish"),
     path("result/<int:pk>/", views.quiz_result, name="quiz_result"),
+    path("review/", views.quiz_review, name="quiz_review"),
 ]

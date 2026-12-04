@@ -50,6 +50,7 @@ def study_start(request):
         "total": len(cards),
         "topic": topic.pk if topic else None,
         "stats": {"know": 0, "almost": 0, "dont": 0},
+        "graded": []
     }
     return redirect("study_card")
 
@@ -88,24 +89,27 @@ def study_card(request):
 
 @require_POST
 def study_answer(request):
-    """Принять оценку, обновить прогресс и перейти к следующей карточке."""
+    """Принять оценку и перейти к следующей карточке.
+
+    Прогресс и статистика меняются только при первом ответе на карточку в этой сессии.
+    Если ответили «не знаю», карточка вернётся в конец очереди для тренировки, но второй раз не засчитывается.
+    """
     state = request.session.get(SESSION_KEY)
     grade = request.POST.get("grade")
-    if (
-        not state
-        or not state["queue"]
-        or grade not in ("know", "almost", "dont")
-        or str(state["queue"][0]) != request.POST.get("card")
-    ):
+    if (not state or not state["queue"] or grade not in ("know", "almost", "dont")
+            or str(state["queue"][0]) != request.POST.get("card")):
         return redirect("study_card")
 
     card_id = state["queue"].pop(0)
     card = Card.objects.filter(pk=card_id).first()
+    graded = state.setdefault("graded", [])
     if card:
-        apply_grade(card, grade, source="study")
-        state["stats"][grade] += 1
+        if card_id not in graded:
+            apply_grade(card, grade, source="study")
+            graded.append(card_id)
+            state["stats"][grade] += 1
         if grade == "dont":
-            state["queue"].append(card_id)  # покажем ещё раз в конце
+            state["queue"].append(card_id)  # потренируем ещё раз в конце
 
     request.session[SESSION_KEY] = state
     return redirect("study_card")

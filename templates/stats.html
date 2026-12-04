@@ -87,7 +87,7 @@
 <h2>Последние тесты</h2>
 {% for q in quizzes %}
   <a class="card row-between" href="{% url 'quiz_result' q.pk %}">
-    <span><strong>{{ q.topic.name }}</strong><br><span class="muted small">{{ q.finished_at|date:"d.m.Y H:i" }}</span></span>
+    <span><strong>{{ q.title }}</strong><br><span class="muted small">{{ q.finished_at|date:"d.m.Y H:i" }}</span></span>
     <span class="badge">{{ q.percent }}%</span>
   </a>
 {% empty %}

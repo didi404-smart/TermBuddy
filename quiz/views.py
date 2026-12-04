@@ -7,7 +7,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from library.models import Card, Topic
-from study.services import apply_grade, topic_cards
+from study.services import apply_grade, due_cards, topic_cards
 
 from .forms import QuizSetupForm
 from .models import QuizAnswer, QuizSession
@@ -275,3 +275,55 @@ def quiz_result(request, pk):
     """Показать итоги любого прошлого теста по его номеру."""
     quiz = get_object_or_404(QuizSession, pk=pk)
     return render(request, "quiz_finish.html", result_context(quiz))
+
+REVIEW_BATCH = 20  # сколько карточек за один заход, остальные останутся на следующий раз
+
+
+def review_question(card, pool):
+    """Подобрать вопрос для ежедневного повторения.
+
+    Слова: случайное направление и случайный способ ответа. Термины: сначала термин → определение
+    с выбором из вариантов, а если вариантов не хватает, нужно ввести термин по определению.
+    """
+    if card.topic.kind == Topic.Kind.WORDS:
+        flipped, mode = random.choice([True, False]), random.choice(["typed", "choice"])
+    else:
+        flipped, mode = False, "choice"
+
+    options = None
+    if mode == "choice":
+        options = build_options(card, flipped, pool)
+        if options is None:  # не хватило разных вариантов
+            mode = "typed"
+            if card.topic.kind != Topic.Kind.WORDS:
+                flipped = True
+    return {"card": card.pk, "reversed": flipped, "mode": mode, "options": options}
+
+
+def quiz_review(request):
+    """Начать ежедневное повторение в виде теста по карточкам, которым пора.
+
+    ?topic=<номер>&own=1 ограничивает одной темой (без подтем). Результат теста двигает карточки по коробкам.
+    """
+    topic_id = request.GET.get("topic")
+    topic = get_object_or_404(Topic, pk=topic_id) if topic_id else None
+    cards = list(due_cards(topic, own_only=bool(request.GET.get("own"))))
+    if not cards:
+        return redirect("study_choose")
+    random.shuffle(cards)
+    cards = cards[:REVIEW_BATCH]
+
+    pools = {}  # карточки по темам: из них берутся неверные варианты
+    for card in Card.objects.filter(topic_id__in={c.topic_id for c in cards}):
+        pools.setdefault(card.topic_id, []).append(card)
+    questions = [review_question(c, pools.get(c.topic_id, [c])) for c in cards]
+
+    quiz = QuizSession.objects.create(
+        topic=topic, direction=QuizSession.Direction.BOTH, answer_mode=QuizSession.AnswerMode.MIXED,
+        question_count=len(questions), is_review=True,
+    )
+    request.session[SESSION_KEY] = {
+        "session_id": quiz.pk, "questions": questions,
+        "index": 0, "phase": "ask", "attempt": 1, "last_answer": "",
+    }
+    return redirect("quiz_question")
