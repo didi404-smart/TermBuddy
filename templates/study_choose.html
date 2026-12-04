@@ -7,7 +7,7 @@
 <div class="card tint row-between">
   <div>
     <p class="bignum" style="font-size:56px">{{ total_due }}</p>
-    <p><strong>карточек к повторению сегодня</strong></p>
+    <p><strong>{{ total_due|ru_word:"карточка к повторению сегодня,карточки к повторению сегодня,карточек к повторению сегодня" }}</strong></p>
   </div>
   {% if total_due %}
     <a class="btn pri" href="{% url 'study_start' %}">Повторить всё сразу ({{ total_due }})</a>
@@ -34,7 +34,7 @@
   <div class="card book row-between" style="--tc:{{ r.topic.pk|pastel }}">
     <div>
       <h3>{{ r.path }}</h3>
-      <p class="muted small">всё повторено · {{ r.total }} карточек</p>
+      <p class="muted small">всё повторено · {{ r.total|ru_plural:"карточка,карточки,карточек" }}</p>
     </div>
     <a class="btn" href="{% url 'study_start' %}?topic={{ r.topic.pk }}&own=1">Учить все {{ r.total }}</a>
   </div>

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ui %}
 {% block title %}Статистика{% endblock %}
 {% block content %}
 <h1>Статистика</h1>
@@ -9,12 +10,12 @@
     <div class="ring" style="--p:{{ overview.learned_percent }}"><b>{{ overview.learned_percent }}%</b></div>
   </div>
   <div class="card row-between">
-    <div><p class="muted small">К повторению сегодня</p><h3>{{ overview.due }} карточек</h3></div>
+    <div><p class="muted small">К повторению сегодня</p><h3>{{ overview.due|ru_plural:"карточка,карточки,карточек" }}</h3</div>
     <div class="ring" style="--p:{{ overview.due_percent }}"><b>{{ overview.due_percent }}%</b></div>
   </div>
   <div class="card">
     <p class="muted small">Серия</p>
-    <h3>{{ overview.streak }} дн. подряд</h3>
+    <h3>{{ overview.streak|ru_plural:"день,дня,дней" }} подряд</h3>
     <p class="muted small" style="margin-top:6px">сегодня повторено: {{ overview.reviewed_today }}</p>
   </div>
 </div>

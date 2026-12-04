@@ -34,23 +34,17 @@
 
     <div class="rib"><a class="rb{% if request.resolver_match.url_name == 'home' %} on{% endif %}" href="{% url 'home' %}">Главная</a></div>
 
-    {% for t in sidebar_topics %}
-      {% with kids=t.children.all %}
-        {% if kids %}
-          <details class="grp" data-id="{{ t.pk }}"{% if topic.pk == t.pk or topic.parent_id == t.pk %} open{% endif %}>
-            <summary class="rib" style="--tc:{{ t.pk|pastel }}" data-href="{% url 'topic_detail' t.pk %}">
-              <span class="rb{% if topic.pk == t.pk %} on{% endif %}">{{ t.name }}<span class="cnt">{{ kids|length }}</span><span class="chev">›</span></span>
-            </summary>
-            <div class="tags">
-              {% for c in kids %}
-                <a class="tg{% if topic.pk == c.pk %} on{% endif %}" href="{% url 'topic_detail' c.pk %}" style="--tc:{{ c.pk|pastel }}"><span>{{ c.name }}</span></a>
-              {% endfor %}
-            </div>
-          </details>
-        {% else %}
-          <div class="rib" style="--tc:{{ t.pk|pastel }}"><a class="rb{% if topic.pk == t.pk %} on{% endif %}" href="{% url 'topic_detail' t.pk %}">{{ t.name }}</a></div>
-        {% endif %}
-      {% endwith %}
+        {% for node in sidebar_tree %}
+      {% if node.kids %}
+        <details class="grp" data-id="{{ node.topic.pk }}"{% if topic.pk in node.ids %} open{% endif %}>
+          <summary class="rib" style="--tc:{{ node.topic.pk|pastel }}" data-href="{% url 'topic_detail' node.topic.pk %}"{% if topic.pk == node.topic.pk %} data-current="1"{% endif %}>
+            <span class="rb{% if topic.pk == node.topic.pk %} on{% endif %}">{{ node.topic.name }}<span class="cnt">{{ node.kids|length }}</span><span class="chev" role="button" tabindex="0" aria-label="Свернуть или развернуть">›</span></span>
+          </summary>
+          <div class="tags">{% include "_sidebar_kids.html" with kids=node.kids depth=1 %}</div>
+        </details>
+      {% else %}
+        <div class="rib" style="--tc:{{ node.topic.pk|pastel }}"><a class="rb{% if topic.pk == node.topic.pk %} on{% endif %}" href="{% url 'topic_detail' node.topic.pk %}">{{ node.topic.name }}</a></div>
+      {% endif %}
     {% endfor %}
 
     <div class="spacer"></div>

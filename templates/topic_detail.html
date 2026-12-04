@@ -48,6 +48,9 @@
       <p class="muted">Конспектов пока нет. Нажмите «+ Новый конспект».</p>
     {% endfor %}
   </div>
+  {% if notes %}
+    <p style="margin-top:18px"><a class="btn pri" href="{% url 'note_create' topic.pk %}">+ Новый конспект</a></p>
+  {% endif %}
 {% else %}
   <div class="head">
     <h2>Карточки</h2>
@@ -68,5 +71,8 @@
   {% empty %}
     <p class="muted">В этой теме пока нет карточек. Нажмите «+ Добавить карточку».</p>
   {% endfor %}
+  {% if cards %}
+    <p style="margin-top:18px"><a class="btn pri" href="{% url 'card_create' topic.pk %}">+ Добавить карточку</a></p>
+  {% endif %}
 {% endif %}
 {% endblock %}

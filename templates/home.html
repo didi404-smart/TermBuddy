@@ -10,17 +10,16 @@
     <div>
       <p class="muted">Сегодня</p>
       <p class="bignum">{{ overview.due }}</p>
-      <p><strong>карточек ждут повторения</strong></p>
-      <p class="muted small" style="margin-bottom:14px">Любую тетрадь можно открыть и без очереди.</p>
+      <p><strong>{{ overview.due|ru_word:"карточка ждёт повторения,карточки ждут повторения,карточек ждут повторения" }}</strong></p>
       {% if overview.due %}<a class="btn pri" href="{% url 'study_choose' %}">Начать повторение</a>{% endif %}
     </div>
-    <div class="ring" style="--p:{{ overview.learned_percent }}" title="Выучено карточек">
-      <b>{{ overview.learned_percent }}%</b>
+    <div class="ring" style="--p:{{ overview.ontrack_percent }}" title="Карточек, которые сегодня не ждут повторения">
+      <b>{{ overview.ontrack_percent }}%</b>
     </div>
   </div>
 
   <div class="card">
-    <h3>Серия: {{ overview.streak }} дн.</h3>
+    <h3>Серия: {{ overview.streak|ru_plural:"день,дня,дней" }}</h3>
     <p class="muted small">повторено карточек по дням</p>
     <div class="hab">
       {% for d in week %}
@@ -44,7 +43,7 @@
       <div class="row-between" style="margin:12px 0 14px">
         <div>
           <span class="badge">{% if b.due %}{{ b.due }} к повторению{% else %}всё повторено{% endif %}</span>
-          <p class="muted small" style="margin-top:6px">{{ b.total }} карточек</p>
+          <p class="muted small" style="margin-top:6px">{{ b.total|ru_plural:"карточка,карточки,карточек" }}</p>
         </div>
         <div class="ring sm" style="--p:{{ b.percent }}"><b>{{ b.percent }}%</b></div>
       </div>

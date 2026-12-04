@@ -51,6 +51,7 @@ def overview():
         "due_percent": round(due * 100 / total) if total else 0,
         "reviewed_today": ReviewLog.objects.filter(reviewed_on=timezone.localdate()).count(),
         "streak": streak(),
+        "ontrack_percent": 100 if not due else round((total - due) * 100 / total),
     }
 
 
