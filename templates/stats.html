@@ -10,8 +10,8 @@
     <div class="ring" style="--p:{{ overview.learned_percent }}"><b>{{ overview.learned_percent }}%</b></div>
   </div>
   <div class="card row-between">
-    <div><p class="muted small">К повторению сегодня</p><h3>{{ overview.due|ru_plural:"карточка,карточки,карточек" }}</h3</div>
-    <div class="ring" style="--p:{{ overview.due_percent }}"><b>{{ overview.due_percent }}%</b></div>
+    <div><p class="muted small">Сегодня без повторений</p><h3>{{ overview.ontrack }} из {{ overview.total }}</h3></div>
+    <div class="ring" style="--p:{{ overview.ontrack_percent }}"><b>{{ overview.ontrack_percent }}%</b></div>
   </div>
   <div class="card">
     <p class="muted small">Серия</p>
@@ -20,14 +20,7 @@
   </div>
 </div>
 
-<h2>Состояние карточек</h2>
-<div class="stats-row">
-  <div class="card"><p class="stat-num sm">{{ overview.new }}</p><p class="muted small">новые</p></div>
-  <div class="card"><p class="stat-num sm">{{ overview.learning }}</p><p class="muted small">в процессе</p></div>
-  <div class="card"><p class="stat-num sm">{{ overview.learned }}</p><p class="muted small">выучены</p></div>
-</div>
-
-<h2>Последние 7 дней</h2>
+<h2 class="tape">Последние 7 дней</h2>
 <div class="card">
   <div class="hab">
     {% for d in week %}
@@ -39,43 +32,40 @@
   </div>
 </div>
 
-<h2>Прогресс по темам</h2>
-{% if topics %}
-  <div class="card table-wrap">
-    <table class="table">
-      <thead>
-        <tr><th>Тема</th><th>Всего</th><th>Новые</th><th>В процессе</th><th>Выучено</th><th>К повторению</th><th>Прогресс</th></tr>
-      </thead>
-      <tbody>
-        {% for r in topics %}
-          <tr>
-            <td><a href="{% url 'topic_detail' r.topic.pk %}" style="margin-left:{{ r.indent }}px">{{ r.topic.name }}</a></td>
-            <td>{{ r.total }}</td>
-            <td>{{ r.new }}</td>
-            <td>{{ r.learning }}</td>
-            <td>{{ r.learned }}</td>
-            <td>{{ r.due }}</td>
-            <td class="progress-cell"><div class="bar"><i style="width:{{ r.percent }}%"></i></div> {{ r.percent }}%</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-{% else %}
-  <p class="muted">Тем пока нет.</p>
-{% endif %}
+<h2 class="tape">Полки с тетрадями</h2>
+<div class="card" style="padding:6px 24px">
+  {% for r in topics %}
+    {% if r.total %}
+      <div class="shelf{% if r.indent %} sub{% endif %}" style="--tc:{{ r.topic.pk|pastel }};margin-left:{{ r.indent }}px">
+        <a class="spine" href="{% url 'topic_detail' r.topic.pk %}">{{ r.topic.name }}</a>
+        <div>
+          <div class="seg3" aria-hidden="true">
+            <i class="l" style="width:{{ r.percent }}%"></i>
+            <i class="p" style="width:{{ r.learning_pct }}%"></i>
+          </div>
+          <p class="muted small" style="margin-top:6px">выучено {{ r.learned }} · в процессе {{ r.learning }} · новые {{ r.new }}</p>
+        </div>
+        <span class="muted small">{{ r.total|ru_plural:"карточка,карточки,карточек" }} · {{ r.percent }}%</span>
+      </div>
+    {% endif %}
+  {% empty %}
+    <p class="muted">Тем пока нет.</p>
+  {% endfor %}
+</div>
+<p class="muted small">Полоса: тёмная часть выучено, светлая в процессе, штриховка новые. Темы без карточек не показываются.</p>
 
 <div class="head">
-  <h2>Слабые места</h2>
+  <h2 class="tape">Слабые места</h2>
   {% if weak_total %}<a class="btn pri" href="{% url 'study_start' %}?weak=1">Потренировать слабые</a>{% endif %}
 </div>
 {% if weak %}
-  <div class="sticky-grid">
-    {% for card in weak %}
-      <div class="sticky">
-        <strong>{{ card.front }}</strong><br>
-        {{ card.back|truncatechars:60 }}<br>
-        <span class="small">{{ card.topic.name }}</span><br>
+  <div class="g3">
+        {% for card in weak %}
+      {% cycle '#C3D8E6' '#F8CDB0' '#D3EBE4' as tone silent %}
+      <div class="pn weak f-pin" style="--tc:{{ tone }};--r:{% cycle '-2' '1.5' '-1' %}deg">
+        <span class="wt">{{ card.front }}</span>
+        <span class="wb">{{ card.back|truncatechars:60 }}</span>
+        <span class="ws">{{ card.topic.name }}</span>
         <span class="badge">Ошибок: {{ card.progress.wrong_count }}</span>
       </div>
     {% endfor %}
@@ -84,7 +74,7 @@
   <p class="muted">Слабых карточек нет. Они появятся, когда вы начнёте ошибаться, и пропадут, когда карточка закрепится.</p>
 {% endif %}
 
-<h2>Последние тесты</h2>
+<h2 class="tape">Последние тесты</h2>
 {% for q in quizzes %}
   <a class="card row-between" href="{% url 'quiz_result' q.pk %}">
     <span><strong>{{ q.title }}</strong><br><span class="muted small">{{ q.finished_at|date:"d.m.Y H:i" }}</span></span>

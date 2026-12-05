@@ -488,3 +488,52 @@ h2.tape{display:inline-block;margin:26px 0 12px;padding:6px 24px;font:800 17px/1
 [data-theme="dark"] .pn:not(.ok):not(.warn):not(.bad){background-color:color-mix(in srgb,var(--tc,#F6E7A8) 42%,#1E1A20)}
 [data-theme="dark"] .f-tape::before{background:rgba(255,255,255,.2)}
 .pn .lbl{display:block;margin-bottom:4px;font:800 12px/1 Nunito,Arial,sans-serif;letter-spacing:.1em;opacity:.7}
+/* ===== Полки статистики ===== */
+.shelf{display:grid;grid-template-columns:210px minmax(0,1fr) 150px;gap:18px;align-items:center;padding:14px 0 16px;
+  border-bottom:4px solid color-mix(in srgb,var(--text) 14%,transparent)}
+.shelf.sub{grid-template-columns:180px minmax(0,1fr) 150px}
+.shelf:last-child{border-bottom:0}
+.main a.spine{display:block;padding:10px 14px 10px 20px;background:var(--tc);color:#2E2530;font-weight:800;
+  border-radius:4px 10px 10px 4px;box-shadow:inset 8px 0 0 rgba(0,0,0,.12);text-decoration:none}
+[data-theme="dark"] .main a.spine{background:color-mix(in srgb,var(--tc) 42%,#1E1A20);color:var(--text)}
+.seg3{display:flex;height:18px;overflow:hidden;border:1px solid var(--border);border-radius:9px;
+  background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--accent) 22%,transparent) 5px 7px)}
+.seg3 i{display:block;height:100%}
+.seg3 .l{background:var(--accent)}
+.seg3 .p{background:color-mix(in srgb,var(--accent) 45%,transparent)}
+@media (max-width:900px){.shelf,.shelf.sub{grid-template-columns:1fr}}
+
+/* ===== Листы конспектов: цветная полоса с «кольцами» ===== */
+.sheet{position:relative;overflow:hidden;padding-top:38px}
+.sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--tc)}
+.sheet::after{content:"";position:absolute;left:0;right:0;top:0;height:16px;
+  background:radial-gradient(circle at 12px 8px,rgba(0,0,0,.28) 3px,transparent 4px) 0 0/26px 16px repeat-x}
+[data-theme="dark"] .sheet::before{background:color-mix(in srgb,var(--tc) 55%,#1E1A20)}
+
+/* ===== Редактор: подписи групп и сворачиваемая панель ===== */
+.kg{display:block;padding:10px 14px 8px}
+.kr{display:flex;align-items:flex-end;gap:6px;min-height:46px}
+.kl{margin:7px 0 0;font:800 11px/1 Nunito,Arial,sans-serif;letter-spacing:.12em;color:var(--muted)}
+.editor-layout{display:flex;gap:20px;align-items:flex-start}
+.editor-layout form{flex:1;min-width:0}
+.rail{width:290px;flex:none}
+.rail summary{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;
+  background:var(--accent-soft);font-weight:800;list-style:none;cursor:pointer}
+.rail summary::-webkit-details-marker{display:none}
+.rail summary::after{content:"‹"}
+.rail:not([open]){width:50px}
+.rail:not([open]) summary{writing-mode:vertical-rl;height:190px;padding:16px 10px;justify-content:flex-start;gap:10px}
+.rail:not([open]) summary::after{content:"›"}
+.rail .card{margin-top:12px}
+.hk{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;font-size:14px}
+kbd{padding:3px 8px;border:1px solid var(--border);border-radius:8px;background:var(--accent-soft);
+  font:700 12px ui-monospace,Consolas,monospace;white-space:nowrap}
+@media (max-width:900px){.editor-layout{flex-direction:column}.rail,.rail:not([open]){width:auto}
+  .rail:not([open]) summary{writing-mode:horizontal-tb;height:auto;padding:12px 16px}}
+/* ===== Слабые места: однотонные стикеры, слово крупно ===== */
+.weak{display:flex;flex-direction:column;gap:5px;padding:32px 22px 18px}
+.weak .wt{font:400 34px/1.1 'Marck Script',cursive;overflow-wrap:anywhere}
+.weak .wb{font-size:17px;font-weight:700}
+.weak .ws{font-size:13px;font-weight:600;opacity:.75}
+.weak .badge{align-self:flex-start;margin-top:6px;background:rgba(255,255,255,.55);color:#2E2530}
+[data-theme="dark"] .weak .badge{background:rgba(0,0,0,.3);color:var(--text)}

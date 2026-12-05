@@ -45,10 +45,10 @@
   </div>
   <div class="grid">
     {% for n in notes %}
-      <a class="card" href="{% url 'note_detail' n.pk %}">
-        <strong>{{ n.title }}</strong>
-        <p class="muted small">{{ n.updated_at|date:"d.m.Y" }}</p>
-        <p class="muted">{{ n.preview }}</p>
+      <a class="card sheet" href="{% url 'note_detail' n.pk %}" style="--tc:{{ n.pk|pastel }}">
+        <p class="muted small">обновлено {{ n.updated_at|date:"j E" }}</p>
+        <h3>{{ n.title }}</h3>
+        <p class="muted small">{{ n.preview }}</p>
       </a>
     {% empty %}
       <p class="muted">Конспектов пока нет. Нажмите «+ Новый конспект».</p>

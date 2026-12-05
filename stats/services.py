@@ -52,6 +52,7 @@ def overview():
         "reviewed_today": ReviewLog.objects.filter(reviewed_on=timezone.localdate(), card__isnull=False).values("card").distinct().count(),
         "streak": streak(),
         "ontrack_percent": 100 if not due else round((total - due) * 100 / total),
+        "ontrack": total - due,
     }
 
 
@@ -88,6 +89,7 @@ def topic_progress():
         row["percent"] = (
             round(counts["learned"] * 100 / counts["total"]) if counts["total"] else 0
         )
+        row["learning_pct"] = round(counts["learning"] * 100 / counts["total"]) if counts["total"] else 0
         return counts
 
     for root in children.get(None, []):
