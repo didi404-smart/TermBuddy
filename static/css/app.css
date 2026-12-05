@@ -481,3 +481,10 @@ h2.tape{display:inline-block;margin:26px 0 12px;padding:6px 24px;font:800 17px/1
 [data-theme="dark"] .tg.on span{
   background:linear-gradient(rgba(255,255,255,.12) 0 16%,transparent 16%),color-mix(in srgb,var(--tc) 52%,#1E1A20);
   box-shadow:inset 5px 0 0 var(--accent)}
+
+/* ===== Заметки в тёмной теме: глубокие цвета и светлый текст ===== */
+[data-theme="dark"]{--c-ok:#2F6A50;--c-warn:#7A6722;--c-bad:#88403F}
+[data-theme="dark"] .pn{color:var(--text);--ln:rgba(255,255,255,.1)}
+[data-theme="dark"] .pn:not(.ok):not(.warn):not(.bad){background-color:color-mix(in srgb,var(--tc,#F6E7A8) 42%,#1E1A20)}
+[data-theme="dark"] .f-tape::before{background:rgba(255,255,255,.2)}
+.pn .lbl{display:block;margin-bottom:4px;font:800 12px/1 Nunito,Arial,sans-serif;letter-spacing:.1em;opacity:.7}
