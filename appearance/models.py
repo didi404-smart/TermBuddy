@@ -10,7 +10,7 @@ PALETTE_COLORS = {
     "apr": ("#F8CDB0", "#B2582B"),
     "cream": ("#ECE0CF", "#7A6A58"),
     "wine": ("#E8C3CB", "#7D2840"),
-    "blueberry": ("#D3DDEE", "#2F4A78"),
+    "blueberry": ("#BFC8E6", "#1E2A5A"),
     "graphite": ("#D8D8DD", "#484850"),
 }
 

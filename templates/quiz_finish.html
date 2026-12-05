@@ -1,36 +1,42 @@
 {% extends "base.html" %}
 {% block title %}Итог теста{% endblock %}
 {% block content %}
-<div class="study">
-  <h1>Тест завершён</h1>
-    <p class="muted">{{ quiz.title }} · {{ quiz.started_at|date:"d.m.Y H:i" }}</p>
-  <div class="card">
-    <p style="font-size:44px;font-weight:700;color:var(--accent);margin:0">{{ percent }}%</p>
-    <p>Баллов: <strong>{{ points }}</strong> из {{ total }}</p>
-    <p>С первой попытки: <strong>{{ full }}</strong></p>
-    <p>Со второй попытки: <strong>{{ partial }}</strong></p>
-    <p>Ошибок: <strong>{{ mistakes|length }}</strong></p>
-  </div>
+<div class="study" style="max-width:820px">
+  <div class="sheet2">
+    <p class="muted small">{{ quiz.title }} · {{ quiz.started_at|date:"d.m.Y H:i" }}</p>
+    <p class="ntitle">Результат теста</p>
 
-  {% if mistakes %}
-    <h2>Над чем поработать</h2>
-    {% for a in mistakes %}
-      <div class="card">
-        {% if a.reversed %}
-          <strong>{{ a.card.back|linebreaksbr }}</strong>
-          <p>{{ a.card.front }}</p>
-        {% else %}
-          <strong>{{ a.card.front }}</strong>
-          <p>{{ a.card.back|linebreaksbr }}</p>
-        {% endif %}
-        {% if a.card.hint %}<p class="muted">Ассоциация: {{ a.card.hint }}</p>{% endif %}
+    <div class="row-between" style="margin:14px 0 22px">
+      <div class="grade">{{ points|floatformat:"-1" }}<small> / {{ total }}</small></div>
+      <p class="redpen">{{ verdict }}</p>
+    </div>
+
+    <div class="g3">
+      <div class="pn f-pin p-grid" style="--tc:#CBEBD8;--r:-2deg">С первой попытки<span class="bn">{{ full }}</span></div>
+      <div class="pn f-tape p-ruled" style="--tc:#F6E7A8;--r:1.5deg">Со второй попытки<span class="bn">{{ partial }}</span></div>
+      <div class="pn f-clip" style="--tc:#F8D0CC;--r:-1deg">Ошибок<span class="bn">{{ mistakes|length }}</span></div>
+    </div>
+
+    {% if mistakes %}
+      <p class="redpen pen-h">Над чем поработать:</p>
+      <div class="g3">
+        {% for a in mistakes %}
+          <div class="pn f-tape tp-kraft p-kraft" style="--r:{% cycle '-1.5' '1.5' '-1' %}deg">
+            {% if a.reversed %}
+              <b>{{ a.card.back|linebreaksbr }}</b><br>{{ a.card.front }}
+            {% else %}
+              <b>{{ a.card.front }}</b><br>{{ a.card.back|linebreaksbr }}
+            {% endif %}
+            {% if a.card.hint %}<br><span class="small">Ассоциация: {{ a.card.hint }}</span>{% endif %}
+          </div>
+        {% endfor %}
       </div>
-    {% endfor %}
-  {% endif %}
+    {% endif %}
+  </div>
 
   <div class="grades">
     <a class="btn" href="{% url 'home' %}">На главную</a>
-        {% if quiz.is_review %}
+    {% if quiz.is_review %}
       <a class="btn pri" href="{% url 'study_choose' %}">К повторению</a>
     {% else %}
       <a class="btn pri" href="{% url 'quiz_setup' %}?topic={{ quiz.topic_id }}">Ещё раз</a>
