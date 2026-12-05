@@ -10,7 +10,7 @@ PALETTE_COLORS = {
     "apr": ("#F8CDB0", "#B2582B"),
     "cream": ("#ECE0CF", "#7A6A58"),
     "wine": ("#E8C3CB", "#7D2840"),
-    "cherry": ("#F2C5C6", "#A33A46"),
+    "blueberry": ("#D3DDEE", "#2F4A78"),
     "graphite": ("#D8D8DD", "#484850"),
 }
 
@@ -31,7 +31,7 @@ class AppSettings(models.Model):
         APR = "apr", "Абрикос"
         CREAM = "cream", "Сливки"
         WINE = "wine", "Вино"
-        CHERRY = "cherry", "Вишня"
+        BLUEBERRY = "blueberry", "Черника"
         GRAPHITE = "graphite", "Графит"
 
     theme = models.CharField(max_length=10, choices=Theme.choices, default=Theme.LIGHT)
