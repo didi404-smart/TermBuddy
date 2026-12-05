@@ -8,11 +8,11 @@
       <div class="stamp-wrap"><span class="stamp">{% if topic %}Тема пройдена{% else %}Подборка пройдена{% endif %}</span></div>
       <p class="muted">Пройдено карточек: {{ state.total }}</p>
       <div class="g3">
-        <div class="pn f-pin p-grid" style="--tc:#CBEBD8;--r:-2deg"><span class="bn">{{ state.stats.know }}</span>знаю</div>
-        <div class="pn f-tape p-ruled" style="--tc:#F6E7A8;--r:1.5deg"><span class="bn">{{ state.stats.almost }}</span>почти</div>
-        <div class="pn f-clip" style="--tc:#F8D0CC;--r:-1deg"><span class="bn">{{ state.stats.dont }}</span>не знаю</div>
+        <div class="pn ok f-pin p-grid" style="--r:-2deg"><span class="bn">{{ state.stats.know }}</span>знаю</div>
+        <div class="pn warn f-pin p-grid" style="--r:1.5deg"><span class="bn">{{ state.stats.almost }}</span>почти</div>
+        <div class="pn bad f-pin p-grid" style="--r:-1deg"><span class="bn">{{ state.stats.dont }}</span>не знаю</div>
       </div>
-      <p class="muted small">«Почти» и «Не знаю» опустили карточки на коробку ниже, а «Знаю» ничего не меняет. Чтобы карточка считалась выученной, пройдите её в тесте.</p>
+      <p class="muted small">Чтобы карточка считалась выученной, пройдите её в тесте.</p>
     </div>
     {% if topic %}
       <a class="btn pri wide" href="{% url 'quiz_setup' %}?topic={{ topic.pk }}">Проверить тестом</a>

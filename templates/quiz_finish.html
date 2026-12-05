@@ -12,16 +12,17 @@
     </div>
 
     <div class="g3">
-      <div class="pn f-pin p-grid" style="--tc:#CBEBD8;--r:-2deg">С первой попытки<span class="bn">{{ full }}</span></div>
-      <div class="pn f-tape p-ruled" style="--tc:#F6E7A8;--r:1.5deg">Со второй попытки<span class="bn">{{ partial }}</span></div>
-      <div class="pn f-clip" style="--tc:#F8D0CC;--r:-1deg">Ошибок<span class="bn">{{ mistakes|length }}</span></div>
+      <div class="pn ok f-pin p-grid" style="--r:-2deg">С первой попытки<span class="bn">{{ full }}</span></div>
+      <div class="pn warn f-pin p-grid" style="--r:1.5deg">Со второй попытки<span class="bn">{{ partial }}</span></div>
+      <div class="pn bad f-pin p-grid" style="--r:-1deg">Ошибок<span class="bn">{{ mistakes|length }}</span></div>
     </div>
 
     {% if mistakes %}
       <p class="redpen pen-h">Над чем поработать:</p>
       <div class="g3">
         {% for a in mistakes %}
-          <div class="pn f-tape tp-kraft p-kraft" style="--r:{% cycle '-1.5' '1.5' '-1' %}deg">
+          {% cycle '#C3D8E6' '#F8CDB0' '#D3EBE4' as tone silent %}
+          <div class="pn f-pin p-grid" style="--tc:{{ tone }};--r:{% cycle '-1.5' '1.5' '-1' %}deg">
             {% if a.reversed %}
               <b>{{ a.card.back|linebreaksbr }}</b><br>{{ a.card.front }}
             {% else %}

@@ -12,12 +12,12 @@
   <div class="stage">
     <div>
       {% if phase == "hint" or phase == "revealed" %}
-        <div class="pn f-tape tp-gingham p-ruled" style="--tc:#F8D0CC;--r:-2.5deg">
+        <div class="pn bad f-tape p-ruled pop" style="--r:-2.5deg">
           <span class="nt">Неверно</span>
           «{{ last_answer }}».{% if phase == "hint" %} Попытка 2 из 2.{% else %} Вопрос засчитан как неверный.{% endif %}
         </div>
       {% elif phase == "correct" %}
-        <div class="pn f-pin p-grid" style="--tc:#CBEBD8;--r:-2deg">
+        <div class="pn ok f-tape p-ruled pop" style="--r:-2deg">
           <span class="nt">Верно!</span>
           {% if attempt == 2 %}Со второй попытки: половина балла.{% else %}Полный балл.{% endif %}
         </div>
@@ -36,9 +36,8 @@
             {% csrf_token %}
             <input type="hidden" name="card" value="{{ card.pk }}">
             {% for i, text in options %}
-              {% cycle 'f-pin p-grid' 'f-tape tp-gingham p-ruled' 'f-clip' 'f-holes p-grid' as variant silent %}
               {% cycle '#C3D8E6' '#F8CDB0' '#D3EBE4' '#F4E3A1' as tone silent %}
-              <button class="pn opt {{ variant }}" style="--tc:{{ tone }}" type="submit" name="choice" value="{{ i }}">{{ text }}</button>
+              <button class="pn opt f-pin p-grid" style="--tc:{{ tone }}" type="submit" name="choice" value="{{ i }}">{{ text }}</button>
             {% endfor %}
           </form>
         {% else %}
@@ -52,7 +51,7 @@
         {% endif %}
       {% else %}
         <div class="opts">
-          <div class="pn f-tape p-kraft answer-note" style="--r:-1deg">
+          <div class="pn ok f-pin p-grid answer-note pop" style="--r:-1deg">
             <span class="muted small" style="display:block;font:700 12px Nunito,Arial,sans-serif">ПРАВИЛЬНЫЙ ОТВЕТ</span>
             {{ answer|linebreaksbr }}
           </div>
@@ -66,12 +65,14 @@
 
     <div>
       {% if phase == "hint" %}
-        <div class="pn f-tape tp-kraft p-ruled" style="--tc:#F6E7A8;--r:2.5deg">
+        <div class="pn warn f-tape p-ruled pop d2" style="--r:2.5deg">
           <span class="nt">Подсказка</span>{{ hint }}
         </div>
-      {% elif phase == "correct" or phase == "revealed" %}
+      {% elif phase == "revealed" or phase == "correct" and attempt == 2 %}
         {% if card.hint %}
-          <div class="pn f-clip" style="--tc:#F6E7A8;--r:2.5deg"><span class="nt">Ассоциация</span>{{ card.hint }}</div>
+          <div class="pn warn f-tape p-ruled pop d2" style="--r:2.5deg">
+            <span class="nt">Ассоциация</span>{{ card.hint }}
+          </div>
         {% endif %}
       {% endif %}
     </div>
