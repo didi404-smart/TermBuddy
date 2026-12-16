@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<h1>Привет!</h1>
+<p class="muted">{% now "l, j E" %}</p>
+
+<div class="hero">
+  <div class="card tint hero-main">
+    <div>
+      <p class="muted">Сегодня</p>
+      <p class="bignum">{{ overview.due }}</p>
+      <p><strong>{{ overview.due|ru_word:"карточка ждёт повторения,карточки ждут повторения,карточек ждут повторения" }}</strong></p>
+      {% if overview.due %}<a class="btn pri" href="{% url 'study_choose' %}">Начать повторение</a>{% endif %}
+    </div>
+    <div class="ring" style="--p:{{ overview.ontrack_percent }}" title="Карточек, которые сегодня не ждут повторения">
+      <b>{{ overview.ontrack_percent }}%</b>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Серия: {{ overview.streak|ru_plural:"день,дня,дней" }}</h3>
+    <p class="muted small">повторено карточек по дням</p>
+    <div class="hab">
+      {% for d in week %}
+        <div{% if d.today %} class="today"{% endif %}>
+          <i style="background:color-mix(in srgb,var(--accent) {{ d.shade }}%,transparent)">{{ d.count|default:"" }}</i>
+          <span class="muted">{{ d.label }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<p><span class="tabw"><a class="tabbtn" href="{% url 'stats' %}">Вся статистика</a></span></p>
+
+<h2 class="tape">Мои тетради</h2>
+<div class="grid">
+  {% for b in books %}
+    <div class="nb" style="--tc:{{ b.topic.pk|pastel }}">
+      {% if b.parent_path %}<span class="nb-top">{{ b.parent_path }}</span>{% endif %}
+      <a class="nb-title" href="{% url 'topic_detail' b.topic.pk %}">{{ b.topic.name }}</a>
+      <span class="nb-count">{{ b.total|ru_plural:"карточка,карточки,карточек" }}</span>
+      <div class="nb-row">
+        {% if b.due == 0 %}<span class="mk mk-ok">всё повторено</span>
+        {% elif b.due >= 10 %}<span class="mk mk-many">{{ b.due }} к повторению</span>
+        {% else %}<span class="mk mk-due">{{ b.due }} к повторению</span>{% endif %}
+        <div class="ring sm" style="--p:{{ b.percent }}"><b>{{ b.percent }}%</b></div>
+      </div>
+      <a class="pencil" href="{% url 'study_start' %}?topic={{ b.topic.pk }}&own=1"><span>Учить</span></a>
+    </div>
+  {% empty %}
+    <p class="muted">Тем с карточками пока нет. Создайте тему кнопкой «+ Тема» и добавьте карточки.</p>
+  {% endfor %}
+</div>
+{% endblock %}

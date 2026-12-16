@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Итог{% endblock %}
+{% block content %}
+<div class="study" style="max-width:720px">
+  {% if state and state.total %}
+    <div class="card finish-card">
+      <p class="muted small">{% if topic %}{{ topic.name }}{% else %}Подборка карточек{% endif %}</p>
+      <div class="stamp-wrap"><span class="stamp">{% if topic %}Тема пройдена{% else %}Подборка пройдена{% endif %}</span></div>
+      <p class="muted">Пройдено карточек: {{ state.total }}</p>
+      <div class="g3">
+        <div class="pn ok f-pin p-grid" style="--r:-2deg"><span class="bn">{{ state.stats.know }}</span>знаю</div>
+        <div class="pn warn f-pin p-grid" style="--r:1.5deg"><span class="bn">{{ state.stats.almost }}</span>почти</div>
+        <div class="pn bad f-pin p-grid" style="--r:-1deg"><span class="bn">{{ state.stats.dont }}</span>не знаю</div>
+      </div>
+      <p class="muted small">Чтобы карточка считалась выученной, пройдите её в тесте.</p>
+    </div>
+    {% if topic %}
+      <a class="btn pri wide" href="{% url 'quiz_setup' %}?topic={{ topic.pk }}">Проверить тестом</a>
+    {% endif %}
+  {% else %}
+    <div class="card finish-card">
+      <h2>Карточек нет</h2>
+      <p>Нечего учить. Выберите другую тему или добавьте карточки.</p>
+    </div>
+  {% endif %}
+  <div class="grades">
+    {% if topic %}<a class="btn" href="{% url 'study_start' %}?topic={{ topic.pk }}">Ещё раз</a>{% endif %}
+    <a class="btn" href="{% url 'study_choose' %}">Выбрать другую тему</a>
+    <a class="btn" href="{% url 'home' %}">На главную</a>
+  </div>
+</div>
+{% endblock %}

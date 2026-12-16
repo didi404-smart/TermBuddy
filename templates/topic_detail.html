@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ topic.name }}{% endblock %}
+{% block content %}
+<p class="muted">
+  <a href="{% url 'home' %}">Главная</a>
+  {% for a in topic.ancestors %} › <a href="{% url 'topic_detail' a.pk %}">{{ a.name }}</a>{% endfor %}
+</p>
+
+<div class="head">
+  <h1>{{ topic.name }}</h1>
+  <div class="actions">
+    <a class="btn pri" href="{% url 'study_start' %}?topic={{ topic.pk }}">Учить тему</a>
+    <a class="btn" href="{% url 'quiz_setup' %}?topic={{ topic.pk }}">Тест по теме</a>
+    <a class="btn" href="{% url 'topic_edit' topic.pk %}">Изменить</a>
+    <a class="btn" href="{% url 'topic_delete' topic.pk %}">Удалить</a>
+  </div>
+</div>
+<p class="muted">{{ topic.get_kind_display }}</p>
+
+<h2 class="tape">Подтемы</h2>
+<div class="foldgrid">
+  {% for c in children %}
+    <a class="fold" href="{% url 'topic_detail' c.pk %}" style="--tc:{{ c.pk|pastel }}">
+      <span class="fold-in">
+        <span class="ft">{{ c.name }}</span>
+        <span class="small">{{ c.cards.count|ru_plural:"карточка,карточки,карточек" }}</span>
+      </span>
+    </a>
+  {% endfor %}
+  <a class="fold new" href="{% url 'topic_create' %}?parent={{ topic.pk }}">
+    <span class="fold-in"><span class="ft">+ Подтема</span></span>
+  </a>
+</div>
+
+<div class="tabs">
+  <a class="tab-link{% if tab == 'cards' %} on{% endif %}" href="?tab=cards">Карточки · {{ cards|length }}</a>
+  <a class="tab-link{% if tab == 'notes' %} on{% endif %}" href="?tab=notes">Конспекты · {{ notes|length }}</a>
+</div>
+
+{% if tab == "notes" %}
+  <div class="head">
+    <h2 class="tape">Конспекты</h2>
+    <a class="btn pri" href="{% url 'note_create' topic.pk %}">+ Новый конспект</a>
+  </div>
+  <div class="grid">
+    {% for n in notes %}
+      <a class="card sheet" href="{% url 'note_detail' n.pk %}" style="--tc:{{ n.pk|pastel }}">
+        <p class="muted small">обновлено {{ n.updated_at|date:"j E" }}</p>
+        <h3>{{ n.title }}</h3>
+        <p class="muted small">{{ n.preview }}</p>
+      </a>
+    {% empty %}
+      <p class="muted">Конспектов пока нет. Нажмите «+ Новый конспект».</p>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="head">
+    <h2 class="tape">Карточки</h2>
+    <a class="btn pri" href="{% url 'card_create' topic.pk %}">+ Добавить карточку</a>
+  </div>
+  {% for card in cards %}
+    <div class="card">
+      <div class="head">
+        <strong>{{ card.front }}</strong>
+        <span class="actions">
+          <a class="btn" href="{% url 'card_edit' card.pk %}">Изменить</a>
+          <a class="btn" href="{% url 'card_delete' card.pk %}">Удалить</a>
+        </span>
+      </div>
+      <p>{{ card.back|linebreaksbr }}</p>
+      {% if card.hint %}<p class="muted">Ассоциация: {{ card.hint }}</p>{% endif %}
+    </div>
+  {% empty %}
+    <p class="muted">В этой теме пока нет карточек. Нажмите «+ Добавить карточку».</p>
+  {% endfor %}
+{% endif %}
+{% endblock %}

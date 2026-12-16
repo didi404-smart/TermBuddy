@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -37,6 +38,11 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "library",
+    "quiz",
+    "study",
+    "appearance",
+    "stats",
 ]
 
 MIDDLEWARE = [
@@ -72,12 +78,28 @@ WSGI_APPLICATION = "config.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
+if os.environ.get("DB_PASSWORD"):
+    # Есть пароль: работаем с PostgreSQL
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": "termbuddy",
+            "USER": "termbuddy",
+            "PASSWORD": os.environ["DB_PASSWORD"],
+            "HOST": "localhost",
+            "PORT": "5432",
+        }
     }
-}
+else:
+    # Пароля нет: SQLite
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+LANGUAGE_CODE = "ru"
+TIME_ZONE = "Europe/Moscow"
 
 
 # Password validation
@@ -125,3 +147,9 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
+
+TEMPLATES[0]["DIRS"] = [BASE_DIR / "templates"]
+TEMPLATES[0]["OPTIONS"]["context_processors"] += [
+    "appearance.context_processors.appearance",
+]
+STATICFILES_DIRS = [BASE_DIR / "static"]

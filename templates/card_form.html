@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<p class="muted">
+  <a href="{% url 'topic_detail' topic.pk %}">{{ topic.name }}</a>
+</p>
+<h1>{{ title }}</h1>
+<form method="post" class="card form">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn pri" type="submit">Сохранить</button>
+  {% if can_add_more %}
+    <button class="btn" type="submit" name="another">Сохранить и добавить ещё</button>
+  {% endif %}
+  <a class="btn" href="{% url 'topic_detail' topic.pk %}">Отмена</a>
+</form>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Удалить конспект «{{ note.title }}»?</h1>
+<div class="card">
+  <p>Это нельзя отменить.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn pri" type="submit">Да, удалить</button>
+    <a class="btn" href="{% url 'note_detail' note.pk %}">Отмена</a>
+  </form>
+</div>
+{% endblock %}
