@@ -1,57 +1,81 @@
 {% extends "base.html" %}
-{% block body_class %}focus{% endblock %}
 {% block title %}Тест{% endblock %}
+{% block body_class %}focus{% endblock %}
 {% block content %}
-<div class="study">
+<div class="stage-wrap">
   <div class="row-between">
     <a href="{% url 'home' %}">← Выйти</a>
     <strong>Вопрос {{ number }} из {{ total }}</strong>
   </div>
   <div class="bar"><i style="width:{{ percent }}%"></i></div>
 
-  <div class="card quiz-prompt">
-    <p class="muted small">{{ prompt_label|upper }}</p>
-    <h1>{{ prompt|linebreaksbr }}</h1>
-  </div>
-
-  {% if phase == "ask" or phase == "hint" %}
-    {% if phase == "hint" %}
-      <p class="msg bad">Неверно: «{{ last_answer }}». Попытка 2 из 2.</p>
-      <p class="msg warn"><strong>Подсказка:</strong> {{ hint }}</p>
-    {% endif %}
-        {% if mode == "choice" %}
-      <form method="post" action="{% url 'quiz_check' %}" class="options">
-        {% csrf_token %}
-        <input type="hidden" name="card" value="{{ card.pk }}">
-        {% for i, text in options %}
-          <button class="btn option" type="submit" name="choice" value="{{ i }}">{{ text }}</button>
-        {% endfor %}
-      </form>
-    {% else %}
-      <form method="post" action="{% url 'quiz_check' %}" class="answer-row">
-        {% csrf_token %}
-        <input type="hidden" name="card" value="{{ card.pk }}">
-        <input type="text" name="answer" aria-label="Ваш ответ" placeholder="Введите: {{ answer_label }}"
-               autocomplete="off" autofocus required>
-        <button class="btn pri" type="submit">Проверить</button>
-      </form>
-    {% endif %}
-
-  {% else %}
-    {% if phase == "correct" %}
-      <p class="msg ok">Верно! {% if attempt == 2 %}Со второй попытки, это половина балла.{% else %}Полный балл.{% endif %}</p>
-    {% else %}
-      <p class="msg bad">Неверно: «{{ last_answer }}». Вопрос засчитан как неверный.</p>
-    {% endif %}
-    <div class="card">
-      <p class="muted small">ПРАВИЛЬНЫЙ ОТВЕТ</p>
-      <p class="big">{{ answer|linebreaksbr }}</p>
-      {% if card.hint %}<p class="muted">Ассоциация: {{ card.hint }}</p>{% endif %}
+  <div class="stage">
+    <div>
+      {% if phase == "hint" or phase == "revealed" %}
+        <div class="pn bad f-tape p-ruled pop" style="--r:-2.5deg">
+          <span class="nt">Неверно</span>
+          «{{ last_answer }}».{% if phase == "hint" %} Попытка 2 из 2.{% else %} Вопрос засчитан как неверный.{% endif %}
+        </div>
+      {% elif phase == "correct" %}
+        <div class="pn ok f-tape p-ruled pop" style="--r:-2deg">
+          <span class="nt">Верно!</span>
+          {% if attempt == 2 %}Со второй попытки: половина балла.{% else %}Полный балл.{% endif %}
+        </div>
+      {% endif %}
     </div>
-    <form method="post" action="{% url 'quiz_next' %}">
-      {% csrf_token %}
-      <button class="btn pri" type="submit" autofocus>Дальше</button>
-    </form>
-  {% endif %}
+
+    <div>
+      <div class="card quiz-prompt{% if prompt|length > 24 %} long{% endif %}">
+        <p class="muted small">{{ prompt_label|upper }}</p>
+        <h1>{{ prompt|linebreaksbr }}</h1>
+      </div>
+
+      {% if phase == "ask" or phase == "hint" %}
+        {% if mode == "choice" %}
+          <form method="post" action="{% url 'quiz_check' %}" class="opts">
+            {% csrf_token %}
+            <input type="hidden" name="card" value="{{ card.pk }}">
+            {% for i, text in options %}
+              {% cycle '#C3D8E6' '#F8CDB0' '#D3EBE4' '#F4E3A1' as tone silent %}
+              <button class="pn opt f-pin p-grid" style="--tc:{{ tone }}" type="submit" name="choice" value="{{ i }}">{{ text }}</button>
+            {% endfor %}
+          </form>
+        {% else %}
+          <form method="post" action="{% url 'quiz_check' %}" class="answer-row" style="margin-top:26px">
+            {% csrf_token %}
+            <input type="hidden" name="card" value="{{ card.pk }}">
+            <input type="text" name="answer" aria-label="Ваш ответ" placeholder="Введите: {{ answer_label }}"
+                   autocomplete="off" autofocus required>
+            <button class="btn pri" type="submit">Проверить</button>
+          </form>
+        {% endif %}
+      {% else %}
+        <div class="opts">
+          <div class="pn ok f-pin p-grid answer-note pop" style="--r:-1deg">
+            <span class="lbl">ПРАВИЛЬНЫЙ ОТВЕТ</span>
+            {{ answer|linebreaksbr }}
+          </div>
+        </div>
+        <form method="post" action="{% url 'quiz_next' %}" style="margin-top:26px">
+          {% csrf_token %}
+          <button class="btn pri wide" type="submit" autofocus>Дальше</button>
+        </form>
+      {% endif %}
+    </div>
+
+    <div>
+      {% if phase == "hint" %}
+        <div class="pn warn f-tape p-ruled pop d2" style="--r:2.5deg">
+          <span class="nt">Подсказка</span>{{ hint }}
+        </div>
+      {% elif phase == "revealed" or phase == "correct" and attempt == 2 %}
+        {% if card.hint %}
+          <div class="pn warn f-tape p-ruled pop d2" style="--r:2.5deg">
+            <span class="nt">Ассоциация</span>{{ card.hint }}
+          </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
 </div>
 {% endblock %}

@@ -63,4 +63,15 @@
     bodyInput.value = JSON.stringify(quill.getContents());
     plainInput.value = quill.getText().trim();
   });
+
+  // Боковая панель горячих клавиш: запоминаем, свёрнута она или нет
+  var rail = document.getElementById("rail");
+  if (rail) {
+    try {
+      if (localStorage.getItem("tb-rail") === "closed") { rail.open = false; }
+    } catch (e) { /* память браузера недоступна */ }
+    rail.addEventListener("toggle", function () {
+      try { localStorage.setItem("tb-rail", rail.open ? "open" : "closed"); } catch (e) { /* ничего */ }
+    });
+  }
 })();

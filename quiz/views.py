@@ -237,24 +237,31 @@ def quiz_next(request):
     return redirect("quiz_question")
 
 
+def verdict(percent):
+    """Вернуть слово-оценку по проценту: Отлично, Хорошо, Неплохо или «Нужно повторить»."""
+    if percent >= 90:
+        return "Отлично!"
+    if percent >= 70:
+        return "Хорошо!"
+    if percent >= 50:
+        return "Неплохо!"
+    return "Нужно повторить"
+
+
 def result_context(quiz):
-    """Собрать данные для страницы результата теста: баллы, процент и список ошибок."""
+    """Собрать данные для страницы результата теста: баллы, процент, оценка словом и список ошибок."""
     answers = list(quiz.answers.select_related("card"))
     full = sum(1 for a in answers if a.is_correct and a.attempts == 1)
     partial = sum(1 for a in answers if a.is_correct and a.attempts == 2)
     mistakes = [a for a in answers if not a.is_correct]
     total = len(answers)
     points = full + partial * 0.5
+    percent = round(points * 100 / total) if total else 0
     return {
-        "quiz": quiz,
-        "total": total,
-        "full": full,
-        "partial": partial,
-        "mistakes": mistakes,
-        "points": points,
-        "percent": round(points * 100 / total) if total else 0,
+        "quiz": quiz, "total": total, "full": full, "partial": partial,
+        "mistakes": mistakes, "points": points, "percent": percent,
+        "verdict": verdict(percent),
     }
-
 
 def quiz_finish(request):
     """Завершить текущий тест и показать его итоги."""
